@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05426d6700ede457481aab4a8029e641, type: 3}
+  m_Name: F01_GentleBloom
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.SkyLevelAsset
+  id: f01
+  displayName: Gentle Bloom
+  mode: 2
+  theme: {fileID: 11400000, guid: 57e0f64e3e02e4e3081dad2f314e8798, type: 2}
+  seed: 501
+  pipeTheme: {fileID: 0}
+  pcbTheme: {fileID: 0}
+  flightSpeed: 5
+  farDepth: 120
+  nearDepth: 2
+  spreadX: 18
+  spreadY: 30
+  plainInterval: 6
+  patternInterval: 7
+  patternClearance: 0.5
+  maxActivePatterns: 3
+  maxClouds: 20
+  targets:
+  - shapeId: spiral_bloom
+    count: 1
+  - shapeId: frost_lattice
+    count: 1
+  decoyChance: 0
+  decoyShapes: []
+  coherenceAtFar: 0.3
+  coherenceAtNear: 1
+  clarityExponent: 1.2
+  baseReward: 100
+  earlyMultiplier: 3
+  lateMultiplier: 0.5
+  wrongShapePenalty: 25
+  plainPenalty: 10

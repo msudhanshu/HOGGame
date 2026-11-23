@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05426d6700ede457481aab4a8029e641, type: 3}
+  m_Name: S03_ZodiacDrift
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.SkyLevelAsset
+  id: s03
+  displayName: Zodiac Drift
+  mode: 1
+  theme: {fileID: 11400000, guid: 91f1caf70c1174e8cafac1f6b1c731bb, type: 2}
+  seed: 403
+  pipeTheme: {fileID: 0}
+  pcbTheme: {fileID: 0}
+  flightSpeed: 5
+  farDepth: 120
+  nearDepth: 2
+  spreadX: 14
+  spreadY: 22
+  plainInterval: 1
+  patternInterval: 8.5
+  patternClearance: 1.4
+  maxActivePatterns: 2
+  maxClouds: 40
+  targets:
+  - shapeId: scorpius
+    count: 1
+  - shapeId: gemini
+    count: 1
+  - shapeId: lyra
+    count: 1
+  - shapeId: fox
+    count: 1
+  decoyChance: 0.3
+  decoyShapes:
+  - crux
+  - cassiopeia
+  coherenceAtFar: 0.2
+  coherenceAtNear: 0.9
+  clarityExponent: 1.7
+  baseReward: 100
+  earlyMultiplier: 3
+  lateMultiplier: 0.5
+  wrongShapePenalty: 25
+  plainPenalty: 10

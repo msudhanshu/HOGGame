@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8c825a4e483a499790e9823300c40c2, type: 3}
+  m_Name: FractalMotifCatalog
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.FractalMotifCatalog
+  motifs:
+  - id: bg_sapphire
+    displayName: Sapphire Tide
+    background: 1
+    parameters:
+      c: {x: 0.8, y: 0.82}
+      fold: 6
+      scale: 2
+      ring: 0.95
+      freq: 1
+      rotation: 0.5
+      a: {r: 0.02, g: 0.05, b: 0.16, a: 1}
+      b: {r: 0.1, g: 0.34, b: 0.7, a: 1}
+      d: {r: 0.72, g: 0.9, b: 1, a: 1}
+  - id: bg_amber
+    displayName: Amber Dusk
+    background: 1
+    parameters:
+      c: {x: 0.76, y: 0.86}
+      fold: 6
+      scale: 2
+      ring: 0.95
+      freq: 1
+      rotation: -0.4
+      a: {r: 0.12, g: 0.03, b: 0.06, a: 1}
+      b: {r: 0.75, g: 0.34, b: 0.12, a: 1}
+      d: {r: 1, g: 0.86, b: 0.55, a: 1}
+  - id: bg_jade
+    displayName: Jade Glass
+    background: 1
+    parameters:
+      c: {x: 0.84, y: 0.78}
+      fold: 6
+      scale: 2
+      ring: 1
+      freq: 1
+      rotation: 0.4
+      a: {r: 0.02, g: 0.1, b: 0.1, a: 1}
+      b: {r: 0.1, g: 0.55, b: 0.45, a: 1}
+      d: {r: 0.8, g: 1, b: 0.9, a: 1}
+  - id: spiral_bloom
+    displayName: Spiral Bloom
+    background: 0
+    parameters:
+      c: {x: 0.8, y: 0.9}
+      fold: 5
+      scale: 2
+      ring: 0.9
+      freq: 1
+      rotation: 1
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: frost_lattice
+    displayName: Frost Lattice
+    background: 0
+    parameters:
+      c: {x: 1.1, y: 0.5}
+      fold: 4
+      scale: 1.8
+      ring: 1.1
+      freq: 1
+      rotation: 0.3
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: ember_mandala
+    displayName: Ember Mandala
+    background: 0
+    parameters:
+      c: {x: 0.75, y: 0.75}
+      fold: 8
+      scale: 2.3
+      ring: 0.8
+      freq: 1
+      rotation: -0.8
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: jade_weave
+    displayName: Jade Weave
+    background: 0
+    parameters:
+      c: {x: 0.9, y: 0.52}
+      fold: 3
+      scale: 1.9
+      ring: 1
+      freq: 1
+      rotation: 0.5
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: aurora_fan
+    displayName: Aurora Fan
+    background: 0
+    parameters:
+      c: {x: 0.7, y: 0.95}
+      fold: 7
+      scale: 2.2
+      ring: 0.9
+      freq: 1
+      rotation: 0.7
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: solar_rose
+    displayName: Solar Rose
+    background: 0
+    parameters:
+      c: {x: 0.85, y: 0.85}
+      fold: 9
+      scale: 2.1
+      ring: 0.9
+      freq: 1
+      rotation: -0.4
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: tide_glass
+    displayName: Tide Glass
+    background: 0
+    parameters:
+      c: {x: 1, y: 0.7}
+      fold: 10
+      scale: 1.9
+      ring: 1
+      freq: 1
+      rotation: 0.6
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: violet_gate
+    displayName: Violet Gate
+    background: 0
+    parameters:
+      c: {x: 0.95, y: 0.42}
+      fold: 12
+      scale: 2
+      ring: 1
+      freq: 1
+      rotation: -0.6
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  - id: night_orchid
+    displayName: Night Orchid
+    background: 0
+    parameters:
+      c: {x: 0.78, y: 0.5}
+      fold: 11
+      scale: 2.2
+      ring: 0.85
+      freq: 1
+      rotation: 0.9
+      a: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      b: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      d: {r: 0.5, g: 0.5, b: 0.5, a: 1}

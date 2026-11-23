@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4edb7b33b9f8a4066822fb03bd494c3d, type: 3}
+  m_Name: PcbCircuit
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.PcbThemeAsset
+  id: pcb_circuit
+  displayName: Circuit Dive
+  background: {r: 0.01, g: 0.03, b: 0.03, a: 1}
+  solderMask: {r: 0.03, g: 0.14, b: 0.09, a: 1}
+  copper: {r: 0.9, g: 0.52, b: 0.25, a: 1}
+  dataGlow: {r: 0.2, g: 1.6, b: 2.2, a: 1}
+  lanePitch: 0.24
+  traceWidth: 0.1
+  pulseSpeed: 0.9
+  fadeStart: 12
+  fadeEnd: 95
+  chunkLength: 32
+  poolSize: 6
+  decorDensity: 1.1
+  fieldOfView: 72
+  settings:
+    BaseSpeed: 5
+    MaxSpeed: 13
+    RampPerSecond: 0.07
+    Lives: 3
+    SpawnAhead: 60
+    DespawnBehind: 4
+    SpacingEasy: 6
+    SpacingHard: 3
+    TargetShareEasy: 0.4
+    TargetShareHard: 0.25
+    MaxSpawnsWithoutTarget: 5
+    HitsPerTarget: 4
+    MaxSecondsPerTarget: 22
+    CorridorWidth: 8
+    CorridorHeight: 6
+    HitScore: 100
+    StreakBonus: 10
+    MaxStreakBonusSteps: 10
+  species:
+  - displayName: Red LED
+    kind: 2
+    body: {r: 1, g: 0.12, b: 0.12, a: 1}
+    accent: {r: 1, g: 0.8, b: 0.7, a: 1}
+  - displayName: Green LED
+    kind: 2
+    body: {r: 0.15, g: 1, b: 0.35, a: 1}
+    accent: {r: 0.8, g: 1, b: 0.85, a: 1}
+  - displayName: Blue Capacitor
+    kind: 1
+    body: {r: 0.15, g: 0.4, b: 1, a: 1}
+    accent: {r: 0.85, g: 0.9, b: 1, a: 1}
+  - displayName: Gold Chip
+    kind: 3
+    body: {r: 0.95, g: 0.75, b: 0.2, a: 1}
+    accent: {r: 1, g: 0.95, b: 0.7, a: 1}
+  - displayName: Orange Fuse
+    kind: 4
+    body: {r: 1, g: 0.55, b: 0.1, a: 1}
+    accent: {r: 0.9, g: 0.9, b: 0.95, a: 1}
+  - displayName: Purple Crystal
+    kind: 5
+    body: {r: 0.7, g: 0.35, b: 1, a: 1}
+    accent: {r: 1, g: 0.85, b: 1, a: 1}

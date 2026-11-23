@@ -1,0 +1,21 @@
+{
+    "name": "Game.Unity",
+    "rootNamespace": "Game.Unity",
+    "references": [
+        "Game.Core",
+        "Nixin.Game.Core",
+        "Nixin.Boot",
+        "Nixin.Boot.Core",
+        "Nixin.Icons",
+        "Nixin.Audio",
+        "Nixin.Ui",
+        "Nixin.Ui.Core",
+        "Nixin.Trail",
+        "Nixin.Trail.Core",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "autoReferenced": true
+}

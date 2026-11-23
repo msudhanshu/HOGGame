@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5210a5c3421ca4edb9f2b8d06537f74d, type: 3}
+  m_Name: ShapeCatalog
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.ShapeCatalog
+  shapes:
+  - id: horse
+    displayName: Horse
+    emoji: "\U0001F40E"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: fish
+    displayName: Fish
+    emoji: "\U0001F41F"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: bird
+    displayName: Bird
+    emoji: "\U0001F426"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: rabbit
+    displayName: Rabbit
+    emoji: "\U0001F407"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: whale
+    displayName: Whale
+    emoji: "\U0001F40B"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: elephant
+    displayName: Elephant
+    emoji: "\U0001F418"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: butterfly
+    displayName: Butterfly
+    emoji: "\U0001F98B"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: dolphin
+    displayName: Dolphin
+    emoji: "\U0001F42C"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: turtle
+    displayName: Turtle
+    emoji: "\U0001F422"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: cat
+    displayName: Cat
+    emoji: "\U0001F408"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: snail
+    displayName: Snail
+    emoji: "\U0001F40C"
+    silhouette: {fileID: 0}
+    flipX: 0
+  - id: duck
+    displayName: Duck
+    emoji: "\U0001F986"
+    silhouette: {fileID: 0}
+    flipX: 0

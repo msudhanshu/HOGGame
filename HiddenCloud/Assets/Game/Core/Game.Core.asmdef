@@ -1,0 +1,7 @@
+{
+    "name": "Game.Core",
+    "rootNamespace": "Game.Core",
+    "references": ["Nixin.Game.Core"],
+    "noEngineReferences": true,
+    "autoReferenced": false
+}

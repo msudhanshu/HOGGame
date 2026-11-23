@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeee5b0ce88fa477a9bb08f2dbf047b0, type: 3}
+  m_Name: SkyLevelPack
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.SkyLevelPack
+  shapes: {fileID: 11400000, guid: fbf1de929540a48929115272a0dd8737, type: 2}
+  constellations: {fileID: 11400000, guid: 07c1ecc6cb754462e84f71b084740570, type: 2}
+  fractals: {fileID: 11400000, guid: 0847ccceadd3c42db8be7291588771fa, type: 2}
+  unlockAll: 1
+  levels:
+  - {fileID: 11400000, guid: f3cd8037edba24651a9adec75ab39ade, type: 2}
+  - {fileID: 11400000, guid: 423ceba3d7a884791b8d5d265a4f9175, type: 2}
+  - {fileID: 11400000, guid: 9813847a58e434835962d7f1a22f1b33, type: 2}
+  - {fileID: 11400000, guid: 14a0c3613923548c98de7f04a87c203e, type: 2}
+  - {fileID: 11400000, guid: a676f5afa713b413c971f6f89788210b, type: 2}
+  - {fileID: 11400000, guid: c75638088b84844e6b0f390d8dcc7514, type: 2}
+  - {fileID: 11400000, guid: 8f4ee61d4377745a6bea0819fc5df8e5, type: 2}
+  - {fileID: 11400000, guid: d2a0916b854e04b8695af8e78a30caa9, type: 2}
+  - {fileID: 11400000, guid: 6e92a53e1b71747f1b51d529552dc0f5, type: 2}
+  - {fileID: 11400000, guid: 96900364458474076910fb841efd666e, type: 2}
+  - {fileID: 11400000, guid: 1cc6dde59ddb54d8cb186f134b49ef79, type: 2}
+  - {fileID: 11400000, guid: d3e73fb90888c4d1cb1002c029fb8ce7, type: 2}
+  - {fileID: 11400000, guid: 2bbd8e43e936e49b48d74bc900a5c872, type: 2}

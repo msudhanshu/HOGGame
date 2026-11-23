@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05426d6700ede457481aab4a8029e641, type: 3}
+  m_Name: L01_LazyAfternoon
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.SkyLevelAsset
+  id: l01
+  displayName: Lazy Afternoon
+  mode: 0
+  theme: {fileID: 11400000, guid: 816080555b1864c51964802e6bd20d97, type: 2}
+  seed: 101
+  pipeTheme: {fileID: 0}
+  pcbTheme: {fileID: 0}
+  flightSpeed: 6
+  farDepth: 120
+  nearDepth: 2
+  spreadX: 14
+  spreadY: 22
+  plainInterval: 0.75
+  patternInterval: 6
+  patternClearance: 1.5
+  maxActivePatterns: 2
+  maxClouds: 45
+  targets:
+  - shapeId: horse
+    count: 1
+  - shapeId: fish
+    count: 1
+  decoyChance: 0
+  decoyShapes: []
+  coherenceAtFar: 0.35
+  coherenceAtNear: 1
+  clarityExponent: 1.2
+  baseReward: 100
+  earlyMultiplier: 3
+  lateMultiplier: 0.5
+  wrongShapePenalty: 25
+  plainPenalty: 10

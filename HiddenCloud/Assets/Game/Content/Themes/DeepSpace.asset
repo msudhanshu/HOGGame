@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 051634ac6773b468a94349b55aa3f06b, type: 3}
+  m_Name: DeepSpace
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.SkyThemeAsset
+  id: 1
+  displayName: Deep Space
+  skyTop: {r: 0.005, g: 0.008, b: 0.03, a: 1}
+  skyHorizon: {r: 0.03, g: 0.03, b: 0.09, a: 1}
+  nebulaStrength: 0.42
+  nebulaA: {r: 0.07, g: 0.1, b: 0.26, a: 1}
+  nebulaB: {r: 0.2, g: 0.26, b: 0.44, a: 1}
+  nebulaC: {r: 0.3, g: 0.3, b: 0.42, a: 1}
+  nebulaScale: 0.8
+  fineStars: 1
+  streamStarCount: 1800
+  streamStarSize: 1
+  planetCount: 2
+  planetA: {r: 0.86, g: 0.62, b: 0.42, a: 1}
+  planetB: {r: 0.4, g: 0.26, b: 0.24, a: 1}
+  planetAtmosphere: {r: 0.55, g: 0.72, b: 1, a: 1}
+  galaxyCount: 2
+  fractalBackgrounds: []
+  fractalMorphSeconds: 18
+  fractalZoomSpeed: 0.12
+  fractalGlow: 1
+  starCount: 400
+  starColor: {r: 1, g: 0.97, b: 0.92, a: 0.8}
+  starSize: 0.7
+  sunStrength: 0.25
+  sunColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+  sunDirection: {x: -0.9, y: 0.35, z: 0.6}
+  rayStrength: 0
+  rainbowAlpha: 0
+  cloudTint: {r: 0.7, g: 0.76, b: 0.95, a: 1}
+  cloudShade: {r: 0.1, g: 0.12, b: 0.28, a: 1}
+  cloudAlpha: 0.9
+  cloudDensity: 0.7
+  cloudScatter: 0.8
+  wispAlpha: 0
+  foundGlow: {r: 0.8, g: 0.92, b: 1, a: 1}
+  accent: {r: 0.75, g: 0.88, b: 1, a: 1}

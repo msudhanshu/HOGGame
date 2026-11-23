@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebfde49e76d294a5b908ca6b56048073, type: 3}
+  m_Name: PipeAquarium
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.PipeThemeAsset
+  id: aquarium
+  displayName: Aquarium
+  background: {r: 0.02, g: 0.15, b: 0.25, a: 1}
+  fadeStart: 20
+  fadeEnd: 95
+  pipeTint: {r: 0.93, g: 0.98, b: 1, a: 1}
+  pipeRim: {r: 1, g: 1, b: 1, a: 1}
+  pipeBand: {r: 1, g: 1, b: 1, a: 1}
+  pipeBaseAlpha: 0.03
+  pipeRimAlpha: 0.24
+  pipeBandAlpha: 0.05
+  pipeSides: 24
+  loopExtents: {x: 42, y: 15, z: 42}
+  loopComplexity: 0.65
+  settings:
+    BaseSpeed: 5
+    MaxSpeed: 13
+    RampPerSecond: 0.07
+    Lives: 3
+    SpawnAhead: 70
+    DespawnBehind: 6
+    SpacingEasy: 6.5
+    SpacingHard: 3.2
+    TargetShareEasy: 0.4
+    TargetShareHard: 0.25
+    MaxSpawnsWithoutTarget: 5
+    HitsPerTarget: 4
+    MaxSecondsPerTarget: 22
+    PipeRadius: 1.6
+    RingMin: 2.8
+    RingMax: 6.5
+    HitScore: 100
+    StreakBonus: 10
+    MaxStreakBonusSteps: 10
+  species:
+  - displayName: Orange Fish
+    shape: 0
+    body: {r: 1, g: 0.5, b: 0.12, a: 1}
+    accent: {r: 1, g: 0.85, b: 0.3, a: 1}
+  - displayName: Blue Fish
+    shape: 0
+    body: {r: 0.2, g: 0.5, b: 1, a: 1}
+    accent: {r: 0.6, g: 0.9, b: 1, a: 1}
+  - displayName: Green Puffer
+    shape: 1
+    body: {r: 0.45, g: 0.85, b: 0.3, a: 1}
+    accent: {r: 0.95, g: 0.95, b: 0.5, a: 1}
+  - displayName: Pink Jelly
+    shape: 2
+    body: {r: 1, g: 0.5, b: 0.75, a: 1}
+    accent: {r: 1, g: 0.8, b: 0.9, a: 1}
+  - displayName: Yellow Starfish
+    shape: 3
+    body: {r: 1, g: 0.85, b: 0.2, a: 1}
+    accent: {r: 1, g: 0.55, b: 0.2, a: 1}
+  - displayName: Purple Fish
+    shape: 0
+    body: {r: 0.65, g: 0.35, b: 0.95, a: 1}
+    accent: {r: 1, g: 0.6, b: 0.95, a: 1}
+  props:
+  - shape: 8
+    body: {r: 0.08, g: 0.5, b: 0.3, a: 1}
+    accent: {r: 0.25, g: 0.75, b: 0.4, a: 1}
+    sizeRange: {x: 3, y: 7}
+  - shape: 8
+    body: {r: 0.1, g: 0.4, b: 0.45, a: 1}
+    accent: {r: 0.3, g: 0.7, b: 0.65, a: 1}
+    sizeRange: {x: 2.5, y: 5}
+  - shape: 9
+    body: {r: 0.18, g: 0.25, b: 0.32, a: 1}
+    accent: {r: 0.3, g: 0.4, b: 0.45, a: 1}
+    sizeRange: {x: 2.5, y: 6}
+  propDensity: 2.2
+  bubbleDensity: 3

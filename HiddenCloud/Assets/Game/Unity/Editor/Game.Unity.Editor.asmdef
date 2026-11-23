@@ -1,0 +1,20 @@
+{
+    "name": "Game.Unity.Editor",
+    "rootNamespace": "Game.Unity.Editor",
+    "references": [
+        "Game.Core",
+        "Game.Unity",
+        "Nixin.Ui",
+        "Nixin.Icons",
+        "Nixin.Icons.Editor",
+        "Nixin.Audio",
+        "Nixin.Boot",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}
