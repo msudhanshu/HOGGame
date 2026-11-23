@@ -11,9 +11,9 @@ namespace Game.Unity
     [DefaultExecutionOrder(-200)]
     public sealed class HuntHud : MonoBehaviour
     {
-        public const float BarHeight = 300f;
+        public const float BarHeight = 220f;
         public const float IconSide = 128f;
-        const float BarScreenFraction = 0.165f;
+        const float BarScreenFraction = 0.115f;
         const int TitleFontSize = 40;
         const int StatusFontSize = 30;
         const float ReferenceHeight = 1920f;
@@ -27,7 +27,7 @@ namespace Game.Unity
         GameObject _menuGo;
         GameObject _homeGo;
         GameObject _backGo;
-        HuntSevenSegmentClock _clock;
+        HuntTimerChip _timerChip;
         Transform _iconRow;
         RectTransform _barRect;
         HuntDirector _director;
@@ -54,7 +54,7 @@ namespace Game.Unity
         Coroutine _radar;
 
         /// <summary>Canvas units (of ReferenceHeight) the top row + target strip take from the play area.</summary>
-        const float ArenaTopReserve = (136f + HuntTargetStrip.Height + 12f) / ReferenceHeight;
+        const float ArenaTopReserve = (HuntTargetStrip.Top + HuntTargetStrip.Height + 14f) / ReferenceHeight;
 
         public float BottomInsetNormalized => BarHeight / ReferenceHeight;
 
@@ -131,6 +131,8 @@ namespace Game.Unity
 
             _targets = HuntTargetStrip.Build(rootRect);
             HuntSafeTopInset.Ensure(_targets.transform);
+            _timerChip = HuntTimerChip.Build(rootRect);
+            HuntSafeTopInset.Ensure(_timerChip.transform);
 
             var bracketGo = HuntUiKit.Image(rootRect, "Brackets", HuntUiSprites.Brackets, HuntUiTheme.WithAlpha(theme.glow, 0.85f));
             bracketGo.type = Image.Type.Sliced;
@@ -142,16 +144,12 @@ namespace Game.Unity
             _radarLayer.SetSiblingIndex(1);
         }
 
+        /// <summary>Legacy LED timer panel is hidden; the design timer chip (EnsureArenaUi) replaces it.</summary>
         void EnsureClock()
         {
-            if (_clock != null)
-                return;
-            var panel = transform.Find("TimerPanel") as RectTransform;
-            if (panel == null)
-                return;
-            var existing = panel.GetComponentInChildren<HuntSevenSegmentClock>(true);
-            _clock = existing != null ? existing : HuntSevenSegmentClock.Create(panel);
-            panel.sizeDelta = new Vector2(HuntSevenSegmentClock.TotalWidth + 48f, 96f);
+            var panel = transform.Find("TimerPanel");
+            if (panel != null && panel.gameObject.activeSelf)
+                panel.gameObject.SetActive(false);
             if (_timer != null)
                 _timer.enabled = false;
         }
@@ -366,24 +364,18 @@ namespace Game.Unity
             if (_targets != null)
             {
                 var session = _director.Session;
+                var node = HuntRoadmapService.Node(HuntLaunchRequest.NodeIndex);
+                var era = HuntLaunchRequest.NodeIndex >= 0 && node != null ? " · ERA " + (node.Chapter + 1) : "";
                 _targets.Set(session.Found, session.Remaining, _stamps,
-                    "WAVE " + (_director.WaveIndex + 1) + "/" + _director.WaveCount);
+                    "FIND" + era + " · WAVE " + (_director.WaveIndex + 1) + "/" + _director.WaveCount);
             }
         }
 
-        public void RefreshTimer(float remainingSeconds, bool urgent)
+        public void RefreshTimer(float remainingSeconds, bool urgent, float fraction = -1f)
         {
             EnsureReady();
-            var total = Mathf.Max(0f, remainingSeconds);
-            var whole = Mathf.CeilToInt(total);
-            var minutes = whole / 60;
-            var seconds = whole % 60;
-            if (_clock != null)
-                _clock.SetTime(minutes, seconds, urgent ? new Color(1f, 0.32f, 0.26f) : new Color(1f, 0.97f, 0.4f));
-            if (_timer == null)
-                return;
-            _timer.text = minutes + ":" + seconds.ToString("00");
-            _timer.color = urgent ? new Color(1f, 0.45f, 0.35f) : Color.white;
+            if (_timerChip != null)
+                _timerChip.SetTime(remainingSeconds, urgent, fraction);
         }
 
         /// <summary>Win / fail flow is handled by popups; the HUD only hides its play controls.</summary>
@@ -403,6 +395,8 @@ namespace Game.Unity
                 _dock.gameObject.SetActive(visible);
             if (_targets != null)
                 _targets.gameObject.SetActive(visible);
+            if (_timerChip != null)
+                _timerChip.gameObject.SetActive(visible);
         }
 
         /// <summary>Reveal scene with no authored objects yet: explore with the scanner, then Done.</summary>

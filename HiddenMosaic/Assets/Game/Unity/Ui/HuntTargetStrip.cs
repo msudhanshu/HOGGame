@@ -11,10 +11,12 @@ namespace Game.Unity
     /// ticked off, the next one is gold. A banner can temporarily cover it (radar sweep, +time, ...).</summary>
     public sealed class HuntTargetStrip : MonoBehaviour
     {
-        public const float Height = 170f;
+        public const float Height = 250f;
+        public const float Top = 176f;
 
         RectTransform _row;
         Text _label;
+        Text _count;
         RectTransform _banner;
         Image _bannerBg;
         Image _bannerEdge;
@@ -28,7 +30,7 @@ namespace Game.Unity
             root.anchorMax = new Vector2(1f, 1f);
             root.pivot = new Vector2(0.5f, 1f);
             root.sizeDelta = new Vector2(-40f, Height);
-            root.anchoredPosition = new Vector2(0f, -136f);
+            root.anchoredPosition = new Vector2(0f, -Top);
 
             var bg = HuntUiKit.Rounded(root, "Bg", HuntUiTheme.WithAlpha(theme.deep, 0.84f), 40f);
             HuntUiKit.Stretch(bg.rectTransform);
@@ -40,13 +42,20 @@ namespace Game.Unity
             strip._label.rectTransform.anchorMax = new Vector2(1f, 1f);
             strip._label.rectTransform.pivot = new Vector2(0.5f, 1f);
             strip._label.rectTransform.sizeDelta = new Vector2(-48f, 40f);
-            strip._label.rectTransform.anchoredPosition = new Vector2(0f, -10f);
+            strip._label.rectTransform.anchoredPosition = new Vector2(0f, -14f);
+            strip._label.color = theme.glow;
+            strip._count = HuntUiKit.Label(root, "", 34, theme.ink, TextAnchor.MiddleRight, false, FontStyle.Bold, true);
+            strip._count.rectTransform.anchorMin = new Vector2(0f, 1f);
+            strip._count.rectTransform.anchorMax = new Vector2(1f, 1f);
+            strip._count.rectTransform.pivot = new Vector2(0.5f, 1f);
+            strip._count.rectTransform.sizeDelta = new Vector2(-48f, 44f);
+            strip._count.rectTransform.anchoredPosition = new Vector2(0f, -12f);
 
             strip._row = HuntUiKit.Rect("Row", root);
             strip._row.anchorMin = new Vector2(0f, 0f);
             strip._row.anchorMax = new Vector2(1f, 1f);
             strip._row.offsetMin = new Vector2(20f, 10f);
-            strip._row.offsetMax = new Vector2(-20f, -52f);
+            strip._row.offsetMax = new Vector2(-20f, -64f);
             var layout = strip._row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.spacing = 14f;
@@ -75,10 +84,10 @@ namespace Game.Unity
 
             var nFound = found != null ? found.Count : 0;
             var nRemain = remaining != null ? remaining.Count : 0;
-            _label.text = (string.IsNullOrEmpty(label) ? "TARGETS" : label.ToUpperInvariant()) + "   "
-                + nFound + "/" + (nFound + nRemain);
+            _label.text = string.IsNullOrEmpty(label) ? "TARGETS" : label.ToUpperInvariant();
+            _count.text = nFound + " <color=#8FA8D6>/ " + (nFound + nRemain) + "</color>";
             var count = nFound + nRemain;
-            var chip = count <= 5 ? 100f : Mathf.Max(72f, 100f - (count - 5) * 10f);
+            var chip = count <= 4 ? 156f : count == 5 ? 140f : Mathf.Max(92f, 140f - (count - 5) * 14f);
             for (var i = 0; i < nFound; i++)
                 Chip(found[i], stamps, chip, true, false);
             for (var i = 0; i < nRemain; i++)
@@ -128,6 +137,7 @@ namespace Game.Unity
             _bannerText.color = Color.white;
             _row.gameObject.SetActive(false);
             _label.gameObject.SetActive(false);
+            _count.gameObject.SetActive(false);
         }
 
         public void HideBanner()
@@ -135,6 +145,7 @@ namespace Game.Unity
             _banner.gameObject.SetActive(false);
             _row.gameObject.SetActive(true);
             _label.gameObject.SetActive(true);
+            _count.gameObject.SetActive(true);
         }
 
         /// <summary>Chips bounce in (new wave).</summary>

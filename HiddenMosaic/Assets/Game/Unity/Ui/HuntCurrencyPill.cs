@@ -11,6 +11,9 @@ namespace Game.Unity
     /// Coin-fly effects Hold() part of the balance and Release() it as icons land.</summary>
     public sealed class HuntCurrencyPill : MonoBehaviour
     {
+        /// <summary>Pseudo-currency: the sum of every hint stock (Lock-on, Peek, Radar, +time).</summary>
+        public const string TotalHints = "hints_total";
+
         static readonly List<HuntCurrencyPill> Live = new List<HuntCurrencyPill>();
 
         string _currency;
@@ -67,7 +70,7 @@ namespace Game.Unity
 
             if (onPlus != null)
             {
-                var plus = HuntUiKit.IconButton(root, NixinIcons.Load(NixinIcons.Plus), theme.success, 68f, onPlus);
+                var plus = HuntUiKit.Button(root, null, theme.success, new Vector2(64f, 64f), onPlus, NixinIcons.Load(NixinIcons.Plus), 0, 32f);
                 HuntUiKit.Place(plus.Root, new Vector2(1f, 0.5f), new Vector2(68f, 68f), new Vector2(-40f, 4f));
             }
 
@@ -92,18 +95,27 @@ namespace Game.Unity
 
         void OnBalance(string currency, int balance)
         {
-            if (currency != _currency)
+            if (currency != _currency && !(_currency == TotalHints && HuntHintStock.IsHintCurrency(currency)))
                 return;
             Refresh(true);
             if (_held == 0)
                 HuntTweener.Punch(transform, 0.12f, 0.35f);
         }
 
+        static int TotalHintStock()
+        {
+            var sum = 0;
+            foreach (var kind in Game.Core.HuntHints.All)
+                sum += HuntHintStock.Count(kind);
+            return sum;
+        }
+
         public void Refresh(bool animate)
         {
             if (_counter == null || string.IsNullOrEmpty(_currency) || GameServices.Wallet == null)
                 return;
-            var value = Mathf.Max(0, GameServices.Wallet.Get(_currency) - _held);
+            var raw = _currency == TotalHints ? TotalHintStock() : GameServices.Wallet.Get(_currency);
+            var value = Mathf.Max(0, raw - _held);
             _counter.SetValue(value, animate);
         }
 

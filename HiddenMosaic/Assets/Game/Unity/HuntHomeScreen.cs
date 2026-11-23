@@ -109,7 +109,6 @@ namespace Game.Unity
             var theme = HuntUiTheme.Current;
             _bg = HuntUiKit.GradientBg(transform, theme.bgTop, theme.bgBottom);
             ApplyBackground();
-            HuntUiKit.FloatingTiles(transform);
 
             var safe = HuntUiKit.Stretch(HuntUiKit.Rect("SafeArea", transform));
             safe.gameObject.AddComponent<SafeAreaFitter>();
@@ -126,9 +125,16 @@ namespace Game.Unity
             _map.gameObject.SetActive(false);
         }
 
+        const float MedalSize = 520f;
+        /// <summary>Shared centre of the lens medallion and the time dials (anchored at the panel centre).</summary>
+        static readonly Vector2 MedalCentre = new Vector2(0f, 70f);
+        public const string GameTitle = "Hide In Time";
+
         void BuildHome(RectTransform panel)
         {
             var theme = HuntUiTheme.Current;
+            // The time dials live in the same panel as the medallion so both share one centre (concentric).
+            HuntUiKit.FloatingTiles(panel, 14, MedalCentre);
 
             var top = HuntUiKit.Rect("TopBar", panel);
             top.anchorMin = new Vector2(0f, 1f);
@@ -137,13 +143,15 @@ namespace Game.Unity
             top.sizeDelta = new Vector2(0f, 170f);
             var coins = HuntCurrencyPill.Build(top, HuntCurrencies.Coins, () => HuntPopups.Shop("home_coins"));
             HuntUiKit.Place((RectTransform)coins.transform, new Vector2(0f, 0.5f), new Vector2(300f, 92f), new Vector2(190f, 0f));
-            var settings = HuntUiKit.IconButton(top, NixinIcons.Load(NixinIcons.Settings), theme.primary, 110f,
+            var hints = HuntCurrencyPill.Build(top, HuntCurrencyPill.TotalHints, () => HuntPopups.Shop("home_hints"), 270f);
+            HuntUiKit.Place((RectTransform)hints.transform, new Vector2(0f, 0.5f), new Vector2(270f, 92f), new Vector2(520f, 0f));
+            var settings = HuntUiKit.IconButton(top, NixinIcons.Load(NixinIcons.Settings), theme.glow, 110f,
                 () => HuntPopups.Settings("home"));
             HuntUiKit.Place(settings.Root, new Vector2(1f, 0.5f), new Vector2(110f, 110f), new Vector2(-90f, 0f));
 
-            // Logo
+            // Logo: tagline + single-line gold gradient title.
             var logo = HuntUiKit.Rect("Logo", panel);
-            HuntUiKit.Place(logo, new Vector2(0.5f, 0.78f), new Vector2(900f, 380f));
+            HuntUiKit.Place(logo, new Vector2(0.5f, 1f), new Vector2(1000f, 260f), new Vector2(0f, -250f), new Vector2(0.5f, 1f));
             if (theme.logo != null)
             {
                 var art = HuntUiKit.Image(logo, "Art", theme.logo, Color.white);
@@ -152,83 +160,85 @@ namespace Game.Unity
             }
             else
             {
-                var tagline = HuntUiKit.Label(logo, "HUNT THROUGH TIME", 36, theme.glow, TextAnchor.MiddleCenter, false,
+                var tagline = HuntUiKit.Label(logo, "HUNT THROUGH TIME", 34, theme.glow, TextAnchor.MiddleCenter, false,
                     FontStyle.Bold, true);
-                tagline.rectTransform.anchorMin = new Vector2(0f, 0.88f);
-                var hidden = HuntUiKit.Label(logo, "HIDDEN", 124, Color.white, TextAnchor.MiddleCenter, true, FontStyle.Bold, true);
-                hidden.rectTransform.anchorMin = new Vector2(0f, 0.48f);
-                hidden.rectTransform.anchorMax = new Vector2(1f, 0.9f);
-                var mosaic = HuntUiKit.Label(logo, "MOSAIC", 136, theme.accent, TextAnchor.MiddleCenter, true, FontStyle.Bold, true);
-                mosaic.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+                tagline.rectTransform.anchorMin = new Vector2(0f, 0.74f);
+                var title = HuntUiKit.Label(logo, GameTitle, 122, Color.white, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
+                title.rectTransform.anchorMax = new Vector2(1f, 0.76f);
+                title.horizontalOverflow = HorizontalWrapMode.Overflow;
+                title.resizeTextForBestFit = true;
+                title.resizeTextMinSize = 60;
+                title.resizeTextMaxSize = 122;
+                var grad = title.gameObject.AddComponent<HuntTextGradient>();
+                grad.top = HuntUiTheme.Hex("#FFF2B8");
+                grad.bottom = HuntUiTheme.Hex("#E08A00");
+                var glow = title.gameObject.AddComponent<Shadow>();
+                glow.effectColor = HuntUiTheme.WithAlpha(theme.accent, 0.5f);
+                glow.effectDistance = new Vector2(0f, -4f);
             }
 
-            logo.gameObject.AddComponent<HuntFloatBob>().amplitude = 10f;
+            logo.gameObject.AddComponent<HuntFloatBob>().amplitude = 8f;
 
-            // Current-level medallion = the play button, framed by a swaying magnifying glass.
+            // Current-level medallion = lens. Concentric with the time dials (same centre); PLAY button sits under it.
             var medal = HuntUiKit.Rect("Medal", panel);
-            HuntUiKit.Place(medal, new Vector2(0.5f, 0.5f), new Vector2(420f, 420f), new Vector2(0f, 40f));
+            HuntUiKit.Place(medal, new Vector2(0.5f, 0.5f), new Vector2(MedalSize, MedalSize), MedalCentre);
             var hit = HuntUiKit.Image(medal, "Hit", null, Color.clear, true);
-            HuntUiKit.Stretch(hit.rectTransform, -40f);
+            HuntUiKit.Stretch(hit.rectTransform, -30f);
 
             var lens = HuntUiKit.Rect("Lens", medal);
             HuntUiKit.Stretch(lens);
             var arm = HuntUiKit.Rect("HandleArm", lens);
             HuntUiKit.Place(arm, new Vector2(0.5f, 0.5f), Vector2.zero);
             arm.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            var handle = HuntUiKit.Rounded(arm, "Handle", HuntUiTheme.Darken(theme.hint, 0.3f), 36f);
-            HuntUiKit.Place(handle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(72f, 180f), new Vector2(0f, -240f), new Vector2(0.5f, 1f));
-            var collar = HuntUiKit.Rounded(arm, "Collar", HuntUiTheme.Darken(theme.hint, 0.15f), 20f);
-            HuntUiKit.Place(collar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(96f, 48f), new Vector2(0f, -236f), new Vector2(0.5f, 1f));
-            var rim = HuntUiKit.Image(lens, "Rim", HuntUiSprites.Ring, theme.hint);
-            HuntUiKit.Stretch(rim.rectTransform, -50f);
+            var handle = HuntUiKit.Rounded(arm, "Handle", HuntUiTheme.Darken(theme.glow, 0.2f), 36f);
+            HuntUiKit.Place(handle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(72f, 250f), new Vector2(0f, -MedalSize * 0.5f - 6f), new Vector2(0.5f, 1f));
+            HuntUiKit.NeonEdge(handle.transform, theme.glow, 36f, 0.7f);
             var sway = lens.gameObject.AddComponent<HuntFloatBob>();
             sway.amplitude = 0f;
-            sway.rotate = 14f;
+            sway.rotate = 8f;
 
-            var ring = HuntUiKit.Image(medal, "Ring", HuntUiSprites.Circle, theme.accent);
-            HuntUiKit.Stretch(ring.rectTransform);
-            var inner = HuntUiKit.Image(medal, "Inner", HuntUiSprites.Circle, theme.deep);
-            HuntUiKit.Stretch(inner.rectTransform, 26f);
+            var halo = HuntUiKit.Image(medal, "Halo", HuntUiSprites.Radial, HuntUiTheme.WithAlpha(theme.glow, 0.55f));
+            HuntUiKit.Stretch(halo.rectTransform, -MedalSize * 0.3f);
+            var ring = HuntUiKit.Image(medal, "Ring", HuntUiSprites.Circle, theme.glow);
+            HuntUiKit.Stretch(ring.rectTransform, -14f);
+            var ringViolet = HuntUiKit.Image(medal, "RingTint", HuntUiSprites.RoundedFade, HuntUiTheme.WithAlpha(theme.violet, 0.0f));
+            ringViolet.gameObject.SetActive(false);
+            var gap = HuntUiKit.Image(medal, "Gap", HuntUiSprites.Circle, theme.deep);
+            HuntUiKit.Stretch(gap.rectTransform, 6f);
+            var inner = HuntUiKit.Image(medal, "Inner", HuntUiSprites.Circle, HuntUiTheme.Hex("#0B1C5A"));
+            HuntUiKit.Stretch(inner.rectTransform, 22f);
             _preview = HuntUiKit.Image(medal, "Preview", null, theme.glow);
             _preview.preserveAspect = true;
-            HuntUiKit.Stretch(_preview.rectTransform, 80f);
+            HuntUiKit.Stretch(_preview.rectTransform, MedalSize * 0.2f);
 
-            var pill = HuntUiKit.Rounded(medal, "PlayPill", theme.glow, 50f, true);
-            HuntUiKit.Place(pill.rectTransform, new Vector2(0.5f, 0f), new Vector2(300f, 130f), new Vector2(0f, -10f));
-            pill.gameObject.AddComponent<HuntIdlePulse>().amount = 0.06f;
-            HuntUiKit.NeonEdge(pill.transform, Color.white, 50f, 0.7f);
-            var playLabel = HuntUiKit.Label(pill.transform, "PLAY", 64, theme.deep, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
-            playLabel.rectTransform.offsetMin = new Vector2(0f, 34f);
-            _playSub = HuntUiKit.Label(pill.transform, "Level 1", 28, HuntUiTheme.WithAlpha(theme.deep, 0.85f), TextAnchor.MiddleCenter,
+            var playBtn = HuntUiKit.Button(panel, "PLAY", theme.glow, new Vector2(640f, 180f), OnPlay, null, 70);
+            playBtn.Root.name = "PlayButton";
+            HuntUiKit.Place(playBtn.Root, new Vector2(0.5f, 0.5f), new Vector2(640f, 180f),
+                MedalCentre + new Vector2(0f, -MedalSize * 0.5f - 150f));
+            playBtn.Root.gameObject.AddComponent<HuntIdlePulse>().amount = 0.035f;
+            playBtn.Label.rectTransform.offsetMin = new Vector2(0f, 46f);
+            _playSub = HuntUiKit.Label(playBtn.Root, "ERA 1 · LEVEL 1", 30, HuntUiTheme.Hex("#0A2A5E"), TextAnchor.MiddleCenter,
                 false, FontStyle.Bold, true);
-            _playSub.rectTransform.offsetMax = new Vector2(0f, -78f);
+            _playSub.rectTransform.offsetMax = new Vector2(0f, -112f);
 
             var playButton = medal.gameObject.AddComponent<Button>();
             playButton.targetGraphic = hit;
             playButton.transition = Selectable.Transition.None;
             playButton.onClick.AddListener(OnPlay);
-            medal.gameObject.AddComponent<HuntButtonJuice>().pressedScale = 0.95f;
+            medal.gameObject.AddComponent<HuntButtonJuice>().pressedScale = 0.97f;
 
             // Levels: a tilted mosaic tile drifting in the background.
-            var levels = HuntUiKit.Button(panel, null, theme.glow, new Vector2(190f, 190f), OpenMap, NixinIcons.Load(NixinIcons.Grid));
+            var levels = HuntUiKit.GlassButton(panel, "LEVELS", theme.glow, new Vector2(300f, 232f), OpenMap, NixinIcons.Load(NixinIcons.Grid), 32, 44f, true);
             levels.Root.name = "LevelsTile";
-            HuntUiKit.Place(levels.Root, new Vector2(0.2f, 0.2f), new Vector2(190f, 190f));
-            levels.Root.localRotation = Quaternion.Euler(0f, 0f, 12f);
-            levels.Icon.rectTransform.anchoredPosition = new Vector2(0f, 22f);
-            var levelsLabel = HuntUiKit.Label(levels.Root, "LEVELS", 32, theme.deep, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
-            levelsLabel.rectTransform.offsetMax = new Vector2(0f, -110f);
+            HuntUiKit.Place(levels.Root, new Vector2(0.18f, 0.1f), new Vector2(300f, 232f));
             var drift = levels.Root.gameObject.AddComponent<HuntFloatBob>();
             drift.amplitude = 8f;
             drift.speed = 0.7f;
 
             // Nixin Games: other studio games with Try It. Hidden until the list has a game; red dot while one is new.
-            var games = HuntUiKit.Button(panel, null, theme.violet, new Vector2(190f, 190f), OnGames, CrossPromoArt.BadgeStarSprite());
+            var games = HuntUiKit.GlassButton(panel, CrossPromoArt.BadgeLabel, theme.violet, new Vector2(300f, 232f), OnGames, CrossPromoArt.BadgeStarSprite(), 28, 44f, true);
             games.Root.name = "GamesTile";
-            HuntUiKit.Place(games.Root, new Vector2(0.8f, 0.2f), new Vector2(190f, 190f));
-            games.Root.localRotation = Quaternion.Euler(0f, 0f, -10f);
-            games.Icon.rectTransform.anchoredPosition = new Vector2(0f, 22f);
-            var gamesLabel = HuntUiKit.Label(games.Root, CrossPromoArt.BadgeLabel, 26, Color.white, TextAnchor.MiddleCenter, true, FontStyle.Bold, true);
-            gamesLabel.rectTransform.offsetMax = new Vector2(0f, -120f);
+            HuntUiKit.Place(games.Root, new Vector2(0.82f, 0.1f), new Vector2(300f, 232f));
             var dot = HuntUiKit.Image(games.Root, "NewDot", HuntUiSprites.Circle, theme.danger);
             HuntUiKit.Place(dot.rectTransform, new Vector2(1f, 1f), new Vector2(46f, 46f), new Vector2(-10f, -10f));
             var gamesDrift = games.Root.gameObject.AddComponent<HuntFloatBob>();
@@ -239,13 +249,9 @@ namespace Game.Unity
             RefreshGamesTile();
 
             // Daily Hunt: today's special + login streak. Red dot while something is waiting.
-            var daily = HuntUiKit.Button(panel, null, theme.accent, new Vector2(190f, 190f), OpenDaily, HuntUiSprites.Star);
+            var daily = HuntUiKit.GlassButton(panel, "DAILY", theme.accent, new Vector2(300f, 232f), OpenDaily, HuntUiSprites.Star, 32, 44f, true);
             daily.Root.name = "DailyTile";
-            HuntUiKit.Place(daily.Root, new Vector2(0.5f, 0.2f), new Vector2(190f, 190f));
-            daily.Icon.rectTransform.anchoredPosition = new Vector2(0f, 22f);
-            daily.Icon.rectTransform.sizeDelta = new Vector2(90f, 90f);
-            var dailyLabel = HuntUiKit.Label(daily.Root, "DAILY", 32, theme.deep, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
-            dailyLabel.rectTransform.offsetMax = new Vector2(0f, -110f);
+            HuntUiKit.Place(daily.Root, new Vector2(0.5f, 0.1f), new Vector2(300f, 232f));
             var dailyDot = HuntUiKit.Image(daily.Root, "NewDot", HuntUiSprites.Circle, theme.danger);
             HuntUiKit.Place(dailyDot.rectTransform, new Vector2(1f, 1f), new Vector2(46f, 46f), new Vector2(-10f, -10f));
             _dailyDot = dailyDot.gameObject;
@@ -258,7 +264,10 @@ namespace Game.Unity
             {
                 var driftLab = HuntUiKit.Button(panel, "Drift (lab)", theme.danger, new Vector2(300f, 110f), OnDriftLab, fontSize: 40);
                 driftLab.Root.name = "DriftLab";
-                HuntUiKit.Place(driftLab.Root, new Vector2(0.5f, 0.07f), new Vector2(300f, 110f));
+                HuntUiKit.Place(driftLab.Root, new Vector2(0.5f, 0.28f), new Vector2(300f, 100f));
+                var circuitLab = HuntUiKit.Button(panel, "Circuit (lab)", theme.success, new Vector2(300f, 110f), OnCircuitLab, fontSize: 36);
+                circuitLab.Root.name = "CircuitLab";
+                HuntUiKit.Place(circuitLab.Root, new Vector2(0.5f, 0.21f), new Vector2(300f, 100f));
             }
         }
 
@@ -273,6 +282,13 @@ namespace Game.Unity
             GameServices.Analytics.TrackButtonClick("drift_lab", "HuntHomeScreen");
             HuntPopups.CloseAll();
             UnityEngine.SceneManagement.SceneManager.LoadScene(HuntScenes.Drift);
+        }
+
+        void OnCircuitLab()
+        {
+            GameServices.Analytics.TrackButtonClick("circuit_lab", "HuntHomeScreen");
+            HuntPopups.CloseAll();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(HuntScenes.Circuit);
         }
 
         void RefreshGamesTile()
@@ -390,6 +406,8 @@ namespace Game.Unity
 
         void OnBack()
         {
+            if (HuntSettingsLauncher.TryHandleBack())
+                return;
             if (NixinStoreEngagement.TryHandleBack())
                 return;
             if (HuntCrossPromoHost.TryHandleBack())

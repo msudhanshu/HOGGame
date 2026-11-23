@@ -49,7 +49,7 @@ namespace Game.Unity
             var heading = HuntUiKit.Label(panel.transform, "ALL ERAS", 56, theme.ink, TextAnchor.MiddleLeft, false, FontStyle.Bold, true);
             Anchor(heading.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(56f, -230f), new Vector2(-170f, -150f));
 
-            var close = HuntUiKit.IconButton(panel.transform, NixinIcons.Load(NixinIcons.Close), theme.panelAlt, 104f, drawer.Close);
+            var close = HuntUiKit.IconButton(panel.transform, NixinIcons.Load(NixinIcons.Close), theme.glow, 104f, drawer.Close);
             HuntUiKit.Place(close.Root, new Vector2(1f, 1f), new Vector2(104f, 104f), new Vector2(-82f, -150f));
 
             // scrolling list

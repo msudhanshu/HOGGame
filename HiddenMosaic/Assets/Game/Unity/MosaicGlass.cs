@@ -24,6 +24,9 @@ namespace Game.Unity
         [Tooltip("Optional pre-blurred cover plate. If unset, the live capture is blurred in the magnifier shader.")]
         [SerializeField] Texture2D coverPlate;
         [SerializeField] [Range(0.35f, 1f)] float coverBlurStrength = 0.85f;
+        [Tooltip("Re-render the area under the lens at the zoomed scale instead of enlarging the full-board capture. " +
+                 "Keeps vector/mesh boards razor sharp at high zoom (circuit levels).")]
+        [SerializeField] bool liveZoom;
 
         static Material _spriteUnlit;
         static Material _spriteReveal;
@@ -60,6 +63,19 @@ namespace Game.Unity
         public bool RevealMode => _revealMode;
         public bool PointerHeld { get; private set; }
         public MosaicSaturationDriver Saturation => _saturation;
+
+        /// <summary>See <see cref="liveZoom"/>. Off for mosaic/reveal levels.</summary>
+        public bool LiveZoom
+        {
+            get => liveZoom;
+            set
+            {
+                liveZoom = value;
+                ApplyLens();
+            }
+        }
+
+        bool UseLiveZoom => liveZoom && !_revealMode;
 
         public void ApplyRules(float fade, float hole, float zoomAmount)
         {
@@ -111,7 +127,8 @@ namespace Game.Unity
             if (surface == null)
                 return;
             surface.HoleRadius = EffectiveHoleRadius;
-            surface.Zoom = EffectiveZoom;
+            // Live zoom: the capture is already magnified around the lens, so the shader samples 1:1.
+            surface.Zoom = UseLiveZoom ? 1f : EffectiveZoom;
         }
 
         /// <summary>World-space test against the current lens shape (no scan memory).</summary>
@@ -272,8 +289,23 @@ namespace Game.Unity
 
             if (_capture != null)
             {
-                _capture.transform.SetPositionAndRotation(cam.transform.position, cam.transform.rotation);
-                _capture.orthographicSize = cam.orthographicSize;
+                if (UseLiveZoom)
+                {
+                    // Scale the view about the lens point: that world point stays on the same screen pixel,
+                    // everything around it is drawn EffectiveZoom times larger at full render resolution.
+                    var z = Mathf.Max(1f, EffectiveZoom);
+                    var camPos = cam.transform.position;
+                    var lens = GlassWorld;
+                    var pos = new Vector3(lens.x + (camPos.x - lens.x) / z, lens.y + (camPos.y - lens.y) / z, camPos.z);
+                    _capture.transform.SetPositionAndRotation(pos, cam.transform.rotation);
+                    _capture.orthographicSize = cam.orthographicSize / z;
+                }
+                else
+                {
+                    _capture.transform.SetPositionAndRotation(cam.transform.position, cam.transform.rotation);
+                    _capture.orthographicSize = cam.orthographicSize;
+                }
+
                 _capture.aspect = cam.aspect;
                 _capture.rect = new Rect(0f, 0f, 1f, 1f);
                 _capture.backgroundColor = cam.backgroundColor;
@@ -421,7 +453,7 @@ namespace Game.Unity
             surface.MaintainAspect = false;
             surface.HoleRadius = EffectiveHoleRadius;
             surface.HoleOffset = 0f;
-            surface.Zoom = EffectiveZoom;
+            surface.Zoom = UseLiveZoom ? 1f : EffectiveZoom;
             surface.Style = _style;
             surface.OverlayAlpha = 0f;
             surface.SetTextures(_rt, _rt, takeOwnership: false);

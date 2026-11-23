@@ -35,15 +35,15 @@ namespace Game.Unity
         protected override void BuildContent(RectTransform card)
         {
             var theme = Theme;
-            HuntUiKit.Ribbon(card, "DAILY HUNT", theme.primary, 700f);
+            HuntUiKit.Ribbon(card, "DAILY HUNT", theme.accent, 700f);
             CloseButton(card, () => Dismiss());
 
             _streak = HuntUiKit.Label(card, "STREAK", 30, theme.inkSoft, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
-            AtTop(_streak.rectTransform, 118f, new Vector2(800f, 48f));
+            AtTop(_streak.rectTransform, 150f, new Vector2(800f, 40f));
 
             // ---- today's special ----
             var special = HuntUiKit.Rounded(card, "Special", HuntUiTheme.WithAlpha(theme.violet, 0.22f), 48f);
-            Put(special.rectTransform, 50f, 180f, 840f, 400f);
+            Put(special.rectTransform, 50f, 210f, 840f, 400f);
             HuntUiKit.NeonEdge(special.transform, theme.violet, 48f, 1f);
             var tag = HuntUiKit.Label(special.transform, "TODAY'S SPECIAL", 28, new Color(0.9f, 0.78f, 1f), TextAnchor.UpperLeft,
                 false, FontStyle.Bold, true);
@@ -73,7 +73,7 @@ namespace Game.Unity
 
             // ---- streak ----
             var label = HuntUiKit.Label(card, "LOGIN STREAK", 28, theme.inkSoft, TextAnchor.MiddleLeft, false, FontStyle.Bold, true);
-            Put(label.rectTransform, 56f, 612f, 600f, 40f);
+            Put(label.rectTransform, 56f, 640f, 600f, 40f);
             const float tileW = 198f;
             const float tileH = 170f;
             const float gap = 16f;
@@ -81,7 +81,7 @@ namespace Game.Unity
             {
                 var day = i + 1;
                 var x = 50f + (i % 4) * (tileW + gap);
-                var y = 664f + (i / 4) * (tileH + gap);
+                var y = 692f + (i / 4) * (tileH + gap);
                 var wide = day == HuntDaily.StreakLength;
                 var w = wide ? tileW * 2f + gap : tileW;
                 if (wide)
@@ -90,11 +90,11 @@ namespace Game.Unity
             }
 
             _claim = HuntUiKit.Button(card, "CLAIM", theme.accent, new Vector2(760f, 130f), OnClaim, null, 48);
-            HuntUiKit.Place(_claim.Root, new Vector2(0.5f, 0f), new Vector2(760f, 130f), new Vector2(0f, 150f));
+            HuntUiKit.Place(_claim.Root, new Vector2(0.5f, 0f), new Vector2(760f, 130f), new Vector2(0f, 190f));
             _claim.Root.gameObject.AddComponent<HuntIdlePulse>().amount = 0.025f;
             _note = HuntUiKit.Label(card, "Miss a day and the streak starts over", 28, theme.inkSoft, TextAnchor.MiddleCenter,
                 false, FontStyle.Normal);
-            HuntUiKit.Place(_note.rectTransform, new Vector2(0.5f, 0f), new Vector2(800f, 44f), new Vector2(0f, 84f));
+            HuntUiKit.Place(_note.rectTransform, new Vector2(0.5f, 0f), new Vector2(800f, 44f), new Vector2(0f, 96f));
         }
 
         DayTile BuildDay(RectTransform card, int day, float x, float y, float w, float h)

@@ -18,15 +18,23 @@ namespace Game.Unity
         static Sprite _star;
         static Sprite _white;
         static Sprite _coin;
+        static Sprite _roundedGrad;
+        static Sprite _roundedFade;
         static Sprite _frame;
         static Sprite _brackets;
         static Sprite _dial;
         static Sprite _radial;
-        static Sprite _glyphCrosshair, _glyphEye, _glyphRadar, _glyphHourglass;
+        static Sprite _glyphCrosshair, _glyphEye, _glyphRadar, _glyphHourglass, _glyphClock;
         static readonly Dictionary<long, Sprite> Gradients = new Dictionary<long, Sprite>();
 
         /// <summary>9-sliced rounded rectangle (use Image.Type.Sliced; pixelsPerUnitMultiplier sets the radius).</summary>
         public static Sprite Rounded => _rounded != null ? _rounded : (_rounded = BuildRounded(RoundSize, RoundRadius, 1.2f, "HuntRounded"));
+
+        /// <summary>Rounded rect whose brightness falls top→bottom (1 → ~0.64): the CTA button face. Tint with a lightened colour.</summary>
+        public static Sprite RoundedGradient => _roundedGrad != null ? _roundedGrad : (_roundedGrad = BuildRounded(RoundSize, RoundRadius, 1.2f, "HuntRoundedGrad", 1));
+
+        /// <summary>Rounded rect whose alpha falls top→bottom (1 → 0): glass-panel tint wash.</summary>
+        public static Sprite RoundedFade => _roundedFade != null ? _roundedFade : (_roundedFade = BuildRounded(RoundSize, RoundRadius, 1.2f, "HuntRoundedFade", 2));
 
         /// <summary>Soft, blurred rounded rect for drop shadows (sliced).</summary>
         public static Sprite Shadow => _shadow != null ? _shadow : (_shadow = BuildRounded(RoundSize, RoundRadius, 14f, "HuntShadow"));
@@ -60,6 +68,8 @@ namespace Game.Unity
         public static Sprite GlyphEye => _glyphEye != null ? _glyphEye : (_glyphEye = BuildGlyph("HuntGlyphEye", EyeCoverage));
         public static Sprite GlyphRadar => _glyphRadar != null ? _glyphRadar : (_glyphRadar = BuildGlyph("HuntGlyphRadar", RadarCoverage));
         public static Sprite GlyphHourglass => _glyphHourglass != null ? _glyphHourglass : (_glyphHourglass = BuildGlyph("HuntGlyphHourglass", HourglassCoverage));
+
+        public static Sprite GlyphClock => _glyphClock != null ? _glyphClock : (_glyphClock = BuildGlyph("HuntGlyphClock", ClockCoverage));
 
         public static Sprite White
         {
@@ -112,7 +122,7 @@ namespace Game.Unity
             return ((long)c32.r << 24) | ((long)c32.g << 16) | ((long)c32.b << 8) | c32.a;
         }
 
-        static Sprite BuildRounded(int size, int radius, float soft, string name)
+        static Sprite BuildRounded(int size, int radius, float soft, string name, int vertical = 0)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
@@ -136,7 +146,13 @@ namespace Game.Unity
                     var a = soft > 2f
                         ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d + soft) / soft))
                         : Mathf.Clamp01(0.5f - d / soft);
-                    px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                    // y = 0 is the bottom row.
+                    var t = y / (float)(size - 1);
+                    var lum = vertical == 1 ? Mathf.Lerp(0.64f, 1f, t) : 1f;
+                    if (vertical == 2)
+                        a *= t;
+                    var l = (byte)(lum * 255f);
+                    px[y * size + x] = new Color32(l, l, l, (byte)(a * 255f));
                 }
             }
 
@@ -483,6 +499,17 @@ namespace Game.Unity
             var bx = x + 0.17f;
             var by = y - 0.15f;
             a = Mathf.Max(a, Line(Mathf.Sqrt(bx * bx + by * by), 0.055f, aa));
+            return a;
+        }
+
+        static float ClockCoverage(float x, float y, float aa)
+        {
+            var yy = y + 0.04f;
+            var r = Mathf.Sqrt(x * x + yy * yy);
+            var a = Line(Mathf.Abs(r - 0.36f), Stroke * 0.5f, aa);
+            a = Mathf.Max(a, Line(SegDist(x, y, 0f, 0.04f, 0f, 0.18f), Stroke * 0.5f, aa));
+            a = Mathf.Max(a, Line(SegDist(x, y, 0f, 0.04f, 0.13f, -0.05f), Stroke * 0.5f, aa));
+            a = Mathf.Max(a, Line(SegDist(x, y, -0.09f, 0.46f, 0.09f, 0.46f), Stroke * 0.5f, aa));
             return a;
         }
 

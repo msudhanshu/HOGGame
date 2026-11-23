@@ -13,6 +13,7 @@
         "Nixin.Icons",
         "Nixin.Monetization",
         "Nixin.Mosaic",
+        "Nixin.Settings",
         "Nixin.Mosaic.Core",
         "Nixin.Pinhole",
         "Nixin.Pinhole.Core",

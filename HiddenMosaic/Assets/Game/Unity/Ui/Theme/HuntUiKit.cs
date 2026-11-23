@@ -168,57 +168,58 @@ namespace Game.Unity
             return img.rectTransform;
         }
 
-        /// <summary>Chunky 3D button: shadow, darker lip, face, gloss, optional icon + label.</summary>
+        public static readonly Color DarkText = new Color(0.016f, 0.07f, 0.18f, 1f);
+
+        /// <summary>Tint for the gradient CTA face: the sprite is 1.0 at the top and ~0.64 at the bottom, so lighten
+        /// the base so the middle lands on the requested colour.</summary>
+        public static Color FaceTint(Color c) => HuntUiTheme.Lighten(c, 0.1f);
+
+        /// <summary>Solid CTA (design ".cta" / ".gold"): vertical-gradient face, thin light border, hard darker lip underneath,
+        /// soft coloured glow, Orbitron label. No gloss strip.</summary>
         public static HuntKitButton Button(Transform parent, string label, Color color, Vector2 size, Action onClick,
             Sprite icon = null, int fontSize = 46, float radius = 0f)
         {
             if (radius <= 0f)
-                radius = Mathf.Min(size.y * 0.42f, 44f);
+                radius = Mathf.Min(size.y * 0.5f, 60f);
             var root = Rect(label + "Button", parent);
             Place(root, new Vector2(0.5f, 0.5f), size);
 
-            // Neon glow in the button's own colour (replaces the old dark drop shadow).
-            var shadow = Image(root, "Shadow", HuntUiSprites.Shadow, HuntUiTheme.WithAlpha(color, 0.5f));
+            var shadow = Image(root, "Shadow", HuntUiSprites.Shadow, HuntUiTheme.WithAlpha(color, 0.32f));
             shadow.type = UnityEngine.UI.Image.Type.Sliced;
-            Stretch(shadow.rectTransform, -18f);
-            shadow.rectTransform.anchoredPosition = new Vector2(0f, -8f);
+            Stretch(shadow.rectTransform, -12f);
+            shadow.rectTransform.anchoredPosition = new Vector2(0f, -6f);
 
-            var lip = Rounded(root, "Lip", HuntUiTheme.Darken(color, 0.28f), radius);
+            var lip = Rounded(root, "Lip", HuntUiTheme.Darken(color, 0.4f), radius);
             Stretch(lip.rectTransform);
-            lip.rectTransform.offsetMin = new Vector2(0f, -10f);
-            lip.rectTransform.offsetMax = new Vector2(0f, -10f);
+            lip.rectTransform.offsetMin = new Vector2(0f, -Mathf.Clamp(size.y * 0.1f, 6f, 12f));
+            lip.rectTransform.offsetMax = new Vector2(0f, -Mathf.Clamp(size.y * 0.1f, 6f, 12f));
 
-            var face = Rounded(root, "Face", color, radius, true);
+            var face = Image(root, "Face", HuntUiSprites.RoundedGradient, FaceTint(color), true);
+            face.type = UnityEngine.UI.Image.Type.Sliced;
+            face.pixelsPerUnitMultiplier = SpriteRadius / Mathf.Max(4f, radius);
             Stretch(face.rectTransform);
+            var edge = NeonEdge(face.transform, HuntUiTheme.Lighten(color, 0.7f), radius, 0.9f);
 
-            var gloss = Rounded(face.transform, "Gloss", new Color(1f, 1f, 1f, 0.28f), radius * 0.8f);
-            gloss.rectTransform.anchorMin = new Vector2(0f, 0.52f);
-            gloss.rectTransform.anchorMax = new Vector2(1f, 1f);
-            gloss.rectTransform.offsetMin = new Vector2(10f, 0f);
-            gloss.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            var lightFace = IsLight(color);
-            var faceText = lightFace ? new Color(0.016f, 0.07f, 0.18f, 1f) : Color.white;
+            var faceText = DarkText;
             Image iconImg = null;
             Text text = null;
             var hasLabel = !string.IsNullOrEmpty(label);
             if (icon != null)
             {
-                var iconSize = Mathf.Min(size.y * 0.58f, 84f);
+                var iconSize = Mathf.Min(size.y * 0.42f, 64f);
                 iconImg = Icon(root, icon, icon == CoinSprite ? Color.white : faceText, new Vector2(iconSize, iconSize));
                 if (hasLabel)
                 {
                     iconImg.rectTransform.anchorMin = iconImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-                    iconImg.rectTransform.anchoredPosition = new Vector2(size.y * 0.55f, 2f);
+                    iconImg.rectTransform.anchoredPosition = new Vector2(size.y * 0.55f, 0f);
                 }
             }
 
             if (hasLabel)
             {
-                text = Label(root, label, fontSize, faceText, TextAnchor.MiddleCenter, outline: !lightFace, title: true);
+                text = Label(root, label, fontSize, faceText, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
                 if (icon != null)
                     text.rectTransform.offsetMin = new Vector2(size.y * 0.75f, 0f);
-                text.rectTransform.offsetMax = new Vector2(text.rectTransform.offsetMax.x, -2f);
             }
 
             var button = root.gameObject.AddComponent<Button>();
@@ -228,28 +229,92 @@ namespace Game.Unity
             if (onClick != null)
                 button.onClick.AddListener(() => onClick());
 
-            return new HuntKitButton(root, button, face, lip, text, iconImg, color);
+            return new HuntKitButton(root, button, face, lip, text, iconImg, color) { Edge = edge };
         }
 
-        /// <summary>Round icon button (pause, settings, close).</summary>
+        /// <summary>Glass secondary button (design ".ghost" / glass tiles): deep panel + tint wash fading downward,
+        /// thin tint border, tinted label and icon. Use for everything that is not the primary action.</summary>
+        public static HuntKitButton GlassButton(Transform parent, string label, Color tint, Vector2 size, Action onClick,
+            Sprite icon = null, int fontSize = 38, float radius = 0f, bool vertical = false)
+        {
+            if (radius <= 0f)
+                radius = Mathf.Min(size.y * 0.5f, 56f);
+            var root = Rect((label ?? "Glass") + "Button", parent);
+            Place(root, new Vector2(0.5f, 0.5f), size);
+
+            var shadow = Image(root, "Shadow", HuntUiSprites.Shadow, HuntUiTheme.WithAlpha(tint, 0.16f));
+            shadow.type = UnityEngine.UI.Image.Type.Sliced;
+            Stretch(shadow.rectTransform, -10f);
+
+            var face = Rounded(root, "Face", HuntUiTheme.WithAlpha(T.deep, 0.9f), radius, true);
+            Stretch(face.rectTransform);
+            var wash = Image(face.transform, "Wash", HuntUiSprites.RoundedFade, HuntUiTheme.WithAlpha(tint, 0.3f));
+            wash.type = UnityEngine.UI.Image.Type.Sliced;
+            wash.pixelsPerUnitMultiplier = SpriteRadius / Mathf.Max(4f, radius);
+            Stretch(wash.rectTransform);
+            var edge = NeonEdge(face.transform, tint, radius, 0.6f);
+
+            Image iconImg = null;
+            Text text = null;
+            var hasLabel = !string.IsNullOrEmpty(label);
+            if (icon != null)
+            {
+                var iconSize = vertical ? Mathf.Min(size.y * 0.36f, 72f) : Mathf.Min(size.y * 0.46f, 64f);
+                iconImg = Icon(root, icon, tint, new Vector2(iconSize, iconSize));
+                if (hasLabel && vertical)
+                    iconImg.rectTransform.anchoredPosition = new Vector2(0f, size.y * 0.14f);
+                else if (hasLabel)
+                {
+                    iconImg.rectTransform.anchorMin = iconImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                    iconImg.rectTransform.anchoredPosition = new Vector2(size.y * 0.55f, 0f);
+                }
+            }
+
+            if (hasLabel)
+            {
+                text = Label(root, label, fontSize, T.ink, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
+                if (vertical && icon != null)
+                    text.rectTransform.offsetMax = new Vector2(0f, -size.y * 0.66f);
+                else if (icon != null)
+                    text.rectTransform.offsetMin = new Vector2(size.y * 0.75f, 0f);
+            }
+
+            var button = root.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            button.transition = Selectable.Transition.None;
+            root.gameObject.AddComponent<HuntButtonJuice>();
+            if (onClick != null)
+                button.onClick.AddListener(() => onClick());
+
+            return new HuntKitButton(root, button, face, null, text, iconImg, tint) { Edge = edge, Wash = wash, Shadow = shadow, IsGlass = true };
+        }
+
+        /// <summary>Round icon button (pause, settings, close, back): dark glass disc with a cyan ring.</summary>
         public static HuntKitButton IconButton(Transform parent, Sprite icon, Color color, float size, Action onClick)
         {
-            var b = Button(parent, null, color, new Vector2(size, size), onClick, icon, 0, size * 0.5f);
-            b.Face.sprite = HuntUiSprites.Circle;
-            b.Face.type = UnityEngine.UI.Image.Type.Simple;
-            b.Lip.sprite = HuntUiSprites.Circle;
-            b.Lip.type = UnityEngine.UI.Image.Type.Simple;
-            var shadow = b.Root.Find("Shadow");
-            if (shadow != null)
-            {
-                var img = shadow.GetComponent<Image>();
-                img.sprite = HuntUiSprites.SoftCircle;
-                img.type = UnityEngine.UI.Image.Type.Simple;
-            }
-            var gloss = b.Face.transform.Find("Gloss");
-            if (gloss != null)
-                gloss.gameObject.SetActive(false);
-            return b;
+            var root = Rect("IconButton", parent);
+            Place(root, new Vector2(0.5f, 0.5f), new Vector2(size, size));
+            var shadow = Image(root, "Shadow", HuntUiSprites.SoftCircle, HuntUiTheme.WithAlpha(color, 0.25f));
+            Stretch(shadow.rectTransform, -size * 0.14f);
+            var face = Image(root, "Face", HuntUiSprites.Circle, HuntUiTheme.WithAlpha(T.deep, 0.82f), true);
+            Stretch(face.rectTransform);
+            var wash = Image(face.transform, "Wash", HuntUiSprites.Circle, HuntUiTheme.WithAlpha(color, 0.14f));
+            Stretch(wash.rectTransform);
+            var ring = Image(face.transform, "Edge", HuntUiSprites.Ring, HuntUiTheme.WithAlpha(color, 0.75f));
+            Stretch(ring.rectTransform);
+            // The generated ring is thick; thin it by masking with the face colour.
+            var inner = Image(face.transform, "RingCut", HuntUiSprites.Circle, HuntUiTheme.WithAlpha(T.deep, 0f));
+            Stretch(inner.rectTransform, 2f);
+            inner.gameObject.SetActive(false);
+
+            var iconImg = Icon(root, icon, T.ink, new Vector2(size * 0.44f, size * 0.44f));
+            var button = root.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            button.transition = Selectable.Transition.None;
+            root.gameObject.AddComponent<HuntButtonJuice>();
+            if (onClick != null)
+                button.onClick.AddListener(() => onClick());
+            return new HuntKitButton(root, button, face, null, null, iconImg, color) { Edge = ring, Wash = wash, Shadow = shadow, IsGlass = true };
         }
 
         public static HuntKitToggle Toggle(Transform parent, string label, bool value, Action<bool> onChanged)
@@ -321,19 +386,24 @@ namespace Game.Unity
         }
 
         /// <summary>Coloured title ribbon (popups).</summary>
+        /// <summary>Popup header as in the design: Orbitron caps title (centred, top of the sheet) with a short glowing bar
+        /// under it in <paramref name="color"/>. Replaces the old chunky coloured ribbon; same call shape.</summary>
         public static Text Ribbon(Transform parent, string title, Color color, float width = 760f)
         {
-            var ribbon = Rounded(parent, "Ribbon", color, 36f);
-            Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(width, 130f), new Vector2(0f, 10f));
-            var lip = Rounded(ribbon.transform, "RibbonLip", HuntUiTheme.Darken(color, 0.3f), 36f);
-            Stretch(lip.rectTransform);
-            lip.rectTransform.offsetMin = new Vector2(0f, -10f);
-            lip.rectTransform.offsetMax = new Vector2(0f, -10f);
-            lip.transform.SetAsFirstSibling();
-            var face = Rounded(ribbon.transform, "RibbonFace", color, 36f);
-            Stretch(face.rectTransform);
-            ribbon.color = Color.clear;
-            var text = Label(ribbon.transform, title, 64, Color.white, TextAnchor.MiddleCenter, outline: true);
+            var holder = Rect("Ribbon", parent);
+            Place(holder, new Vector2(0.5f, 1f), new Vector2(Mathf.Max(width, 760f), 112f), new Vector2(0f, -26f), new Vector2(0.5f, 1f));
+            var text = Label(holder, title, 58, T.ink, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
+            text.rectTransform.offsetMin = new Vector2(120f, 22f);
+            text.rectTransform.offsetMax = new Vector2(-120f, 0f);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 34;
+            text.resizeTextMaxSize = 58;
+            var glow = Image(holder, "Glow", HuntUiSprites.Shadow, HuntUiTheme.WithAlpha(color, 0.55f));
+            glow.type = UnityEngine.UI.Image.Type.Sliced;
+            Place(glow.rectTransform, new Vector2(0.5f, 0f), new Vector2(190f, 20f), new Vector2(0f, 6f));
+            var bar = Rounded(holder, "Bar", color, 4f);
+            Place(bar.rectTransform, new Vector2(0.5f, 0f), new Vector2(150f, 5f), new Vector2(0f, 6f));
             return text;
         }
 
@@ -344,20 +414,20 @@ namespace Game.Unity
         }
 
         /// <summary>Time-machine backdrop: two slowly counter-rotating dials plus drifting energy motes.</summary>
-        public static void FloatingTiles(Transform parent, int count = 14)
+        public static void FloatingTiles(Transform parent, int count = 14, Vector2 centre = default)
         {
             var layer = Stretch(Rect("Tiles", parent));
-            layer.SetSiblingIndex(1);
+            layer.SetAsFirstSibling();
 
             var glow = Image(layer, "Glow", HuntUiSprites.Radial, HuntUiTheme.WithAlpha(T.bgGlow, 0.55f));
-            Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(2400f, 2400f), new Vector2(0f, -120f));
+            Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(2400f, 2400f), centre);
 
-            var big = Image(layer, "DialBig", HuntUiSprites.Dial, HuntUiTheme.WithAlpha(T.glow, 0.2f));
-            Place(big.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1500f, 1500f), new Vector2(0f, -120f));
+            var big = Image(layer, "DialBig", HuntUiSprites.Dial, HuntUiTheme.WithAlpha(T.glow, 0.4f));
+            Place(big.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1440f, 1440f), centre);
             big.gameObject.AddComponent<HuntSpin>().degreesPerSecond = 3f;
 
-            var small = Image(layer, "DialSmall", HuntUiSprites.Dial, HuntUiTheme.WithAlpha(T.accent, 0.16f));
-            Place(small.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(960f, 960f), new Vector2(0f, -120f));
+            var small = Image(layer, "DialSmall", HuntUiSprites.Dial, HuntUiTheme.WithAlpha(T.accent, 0.34f));
+            Place(small.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1100f, 1100f), centre);
             small.gameObject.AddComponent<HuntSpin>().degreesPerSecond = -5f;
 
             for (var i = 0; i < count; i++)
@@ -393,6 +463,10 @@ namespace Game.Unity
         public Image Lip { get; }
         public Text Label { get; }
         public Image Icon { get; }
+        public Image Edge { get; set; }
+        public Image Wash { get; set; }
+        public Image Shadow { get; set; }
+        public bool IsGlass { get; set; }
         Color _color;
 
         public GameObject gameObject => Root.gameObject;
@@ -417,13 +491,32 @@ namespace Game.Unity
 
         void Apply(bool on)
         {
-            var c = on ? _color : HuntUiTheme.Current.locked;
-            Face.color = c;
-            Lip.color = HuntUiTheme.Darken(c, 0.28f);
+            var theme = HuntUiTheme.Current;
+            var c = on ? _color : theme.locked;
+            if (IsGlass)
+            {
+                if (Wash != null)
+                    Wash.color = HuntUiTheme.WithAlpha(c, Wash.sprite == HuntUiSprites.Circle ? 0.14f : 0.3f);
+                if (Edge != null)
+                    Edge.color = HuntUiTheme.WithAlpha(c, on ? 0.75f : 0.45f);
+                if (Shadow != null)
+                    Shadow.color = HuntUiTheme.WithAlpha(c, on ? 0.2f : 0f);
+                if (Icon != null && Icon.sprite != HuntUiKit.CoinSprite && Label != null)
+                    Icon.color = c;
+                if (Label != null)
+                    Label.color = on ? theme.ink : theme.inkSoft;
+                return;
+            }
+
+            Face.color = HuntUiKit.FaceTint(c);
+            if (Lip != null)
+                Lip.color = HuntUiTheme.Darken(c, 0.4f);
+            if (Edge != null)
+                Edge.color = HuntUiTheme.WithAlpha(HuntUiTheme.Lighten(c, 0.7f), on ? 0.9f : 0.4f);
             var glow = Root.Find("Shadow");
             if (glow != null)
-                glow.GetComponent<Image>().color = HuntUiTheme.WithAlpha(c, on ? 0.5f : 0f);
-            var fg = HuntUiKit.IsLight(c) ? new Color(0.016f, 0.07f, 0.18f, 1f) : Color.white;
+                glow.GetComponent<Image>().color = HuntUiTheme.WithAlpha(c, on ? 0.32f : 0f);
+            var fg = on ? HuntUiKit.DarkText : new Color(0.75f, 0.8f, 0.9f, 1f);
             if (Label != null)
                 Label.color = fg;
             if (Icon != null && Icon.sprite != HuntUiKit.CoinSprite)

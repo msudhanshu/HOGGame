@@ -178,7 +178,7 @@ namespace Game.Unity
             _play.Root.gameObject.AddComponent<HuntIdlePulse>().amount = 0.025f;
             _play.Button.GetComponent<HuntButtonJuice>().sfx = NixinAudio.Confirm;
 
-            _home = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Home), theme.panelAlt, 130f, () => Dismiss(_p?.OnHome));
+            _home = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Home), theme.glow, 130f, () => Dismiss(_p?.OnHome));
             HuntUiKit.Place(_home.Root, new Vector2(0.5f, 0f), new Vector2(130f, 130f), new Vector2(-380f, 200f));
         }
 
@@ -393,6 +393,8 @@ namespace Game.Unity
         public bool CanDouble;
         /// <summary>Plays the ×2 rewarded ad; calls back with extra coins credited + held (0 = none).</summary>
         public Action<Action<int>> RequestDouble;
+        public float TimeLeftSeconds;
+        public int HintsUsed;
         public string NextLabel = "NEXT";
         public Action OnNext;
         public Action OnHome;
@@ -408,6 +410,8 @@ namespace Game.Unity
         RectTransform _coinIcon;
         HuntCounterText _coins;
         Text _subtitle;
+        Text _timeLeft;
+        Text _hintsUsed;
         HuntKitButton _double;
         HuntKitButton _next;
         HuntKitButton _home;
@@ -420,36 +424,44 @@ namespace Game.Unity
         {
             _ribbon = HuntUiKit.Ribbon(card, "TIMELINE SECURED", Theme.success, 860f);
 
-            var glow = HuntUiKit.Image(card, "Glow", HuntUiSprites.Star, HuntUiTheme.WithAlpha(Theme.accent, 0.18f));
-            AtTop(glow.rectTransform, 90f, new Vector2(520f, 520f));
-            glow.gameObject.AddComponent<HuntSpin>().degreesPerSecond = 18f;
+            var glow = HuntUiKit.Image(card, "Glow", HuntUiSprites.Radial, HuntUiTheme.WithAlpha(Theme.glow, 0.35f));
+            AtTop(glow.rectTransform, 130f, new Vector2(900f, 560f));
+            var rays = HuntUiKit.Image(card, "Rays", HuntUiSprites.Dial, HuntUiTheme.WithAlpha(Theme.glow, 0.16f));
+            HuntUiKit.Place(rays.rectTransform, new Vector2(0.5f, 1f), new Vector2(700f, 700f), new Vector2(0f, -380f));
+            rays.gameObject.AddComponent<HuntSpin>().degreesPerSecond = 10f;
 
             _stars = HuntUiKit.Stars(card, 0, 170f, 20f, arc: true);
             _starsRoot = (RectTransform)_stars[0].transform.parent;
             AtTop(_starsRoot, 200f, _starsRoot.sizeDelta);
 
             _subtitle = HuntUiKit.Label(card, "", 44, Theme.inkSoft, TextAnchor.MiddleCenter, false, FontStyle.Normal);
-            AtTop(_subtitle.rectTransform, 430f, new Vector2(760f, 60f));
+            AtTop(_subtitle.rectTransform, 380f, new Vector2(760f, 44f));
+            _subtitle.fontSize = 30;
+            _subtitle.color = Theme.glow;
 
-            _coinRow = AtTop(HuntUiKit.Rect("CoinRow", card), 510f, new Vector2(440f, 130f));
-            var rowBg = HuntUiKit.Rounded(_coinRow, "Bg", Theme.panelAlt, 50f);
+            _timeLeft = StatBox(card, "TIME LEFT", -214f);
+            _hintsUsed = StatBox(card, "HINTS USED", 214f);
+
+            _coinRow = AtTop(HuntUiKit.Rect("CoinRow", card), 600f, new Vector2(520f, 130f));
+            var rowBg = HuntUiKit.Rounded(_coinRow, "Bg", HuntUiTheme.WithAlpha(Theme.accent, 0.14f), 50f);
             HuntUiKit.Stretch(rowBg.rectTransform);
+            HuntUiKit.NeonEdge(rowBg.transform, Theme.accent, 50f, 0.8f);
             _coinIcon = HuntUiKit.CoinIcon(_coinRow, 120f);
             HuntUiKit.Place(_coinIcon, new Vector2(0f, 0.5f), new Vector2(120f, 120f), new Vector2(40f, 0f));
-            var amount = HuntUiKit.Label(_coinRow, "+0", 72, Theme.ink);
+            var amount = HuntUiKit.Label(_coinRow, "+0", 72, Theme.accent, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
             amount.rectTransform.offsetMin = new Vector2(110f, 0f);
             _coins = amount.gameObject.AddComponent<HuntCounterText>();
             _coins.prefix = "+";
 
-            _double = HuntUiKit.Button(card, "×2 COINS", Theme.violet, new Vector2(560f, 120f), OnDouble,
+            _double = HuntUiKit.GlassButton(card, "×2 COINS", Theme.violet, new Vector2(560f, 120f), OnDouble,
                 NixinIcons.Load(NixinIcons.Play), 46);
             HuntUiKit.Place(_double.Root, new Vector2(0.5f, 0f), new Vector2(560f, 120f), new Vector2(0f, 290f));
 
-            _next = HuntUiKit.Button(card, "NEXT", Theme.success, new Vector2(480f, 140f), () => Collect(_p?.OnNext), null, 60);
+            _next = HuntUiKit.Button(card, "NEXT", Theme.glow, new Vector2(480f, 140f), () => Collect(_p?.OnNext), null, 46);
             HuntUiKit.Place(_next.Root, new Vector2(0.5f, 0f), new Vector2(480f, 140f), new Vector2(60f, 120f));
             _next.Button.GetComponent<HuntButtonJuice>().sfx = NixinAudio.Confirm;
 
-            _home = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Home), Theme.primary, 130f, () => Collect(_p?.OnHome));
+            _home = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Home), Theme.glow, 130f, () => Collect(_p?.OnHome));
             HuntUiKit.Place(_home.Root, new Vector2(0.5f, 0f), new Vector2(130f, 130f), new Vector2(-280f, 125f));
         }
 
@@ -461,7 +473,10 @@ namespace Game.Unity
             for (var i = 0; i < _stars.Length; i++)
                 _stars[i].color = new Color(0f, 0f, 0f, 0.15f);
             _coins.SetValue(0, false);
-            _subtitle.text = _p.FirstClear ? "New level cleared!" : "Replay bonus";
+            _subtitle.text = _p.FirstClear ? "NEW LEVEL CLEARED" : "REPLAY BONUS";
+            var secs = Mathf.CeilToInt(Mathf.Max(0f, _p.TimeLeftSeconds));
+            _timeLeft.text = (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00");
+            _hintsUsed.text = _p.HintsUsed.ToString();
             _double.gameObject.SetActive(_p.CanDouble && _p.RequestDouble != null && _p.Coins > 0);
             _double.SetInteractable(true);
             _next.SetLabel(_p.NextLabel);
@@ -496,6 +511,18 @@ namespace Game.Unity
 
             HuntTweener.Delay(_coins, 1.2f, () => _coins.SetValue(_p.Coins, true, 0.8f));
             Stagger(1.3f, _double.Root, _next.Root, _home.Root);
+        }
+
+        Text StatBox(RectTransform card, string caption, float x)
+        {
+            var box = HuntUiKit.Rounded(card, caption + "Box", HuntUiTheme.WithAlpha(Theme.glow, 0.08f), 40f);
+            HuntUiKit.Place(box.rectTransform, new Vector2(0.5f, 1f), new Vector2(400f, 140f), new Vector2(x, -430f), new Vector2(0.5f, 1f));
+            HuntUiKit.NeonEdge(box.transform, Theme.glow, 40f, 0.45f);
+            var cap = HuntUiKit.Label(box.transform, caption, 24, Theme.inkSoft, TextAnchor.UpperCenter, false, FontStyle.Bold, true);
+            cap.rectTransform.offsetMax = new Vector2(0f, -18f);
+            var val = HuntUiKit.Label(box.transform, "00:00", 56, Theme.ink, TextAnchor.LowerCenter, false, FontStyle.Bold, true);
+            val.rectTransform.offsetMin = new Vector2(0f, 16f);
+            return val;
         }
 
         void OnDouble()
@@ -595,10 +622,10 @@ namespace Game.Unity
             HuntUiKit.Ribbon(card, "TIME'S UP", Theme.danger, 760f);
 
             _clock = HuntUiKit.Label(card, "0:00", 150, Theme.danger, TextAnchor.MiddleCenter, true, FontStyle.Bold, true);
-            AtTop(_clock.rectTransform, 120f, new Vector2(600f, 190f));
+            AtTop(_clock.rectTransform, 150f, new Vector2(600f, 190f));
 
-            var bar = HuntUiKit.Rounded(card, "ProgressBg", new Color(0f, 0f, 0f, 0.1f), 30f);
-            AtTop(bar.rectTransform, 330f, new Vector2(620f, 60f));
+            var bar = HuntUiKit.Rounded(card, "ProgressBg", HuntUiTheme.WithAlpha(Theme.glow, 0.16f), 30f);
+            AtTop(bar.rectTransform, 360f, new Vector2(620f, 60f));
             _progressFill = HuntUiKit.Rounded(bar.transform, "Fill", Theme.success, 30f);
             _progressFill.rectTransform.anchorMin = Vector2.zero;
             _progressFill.rectTransform.anchorMax = new Vector2(0.5f, 1f);
@@ -608,18 +635,18 @@ namespace Game.Unity
 
             _ad = HuntUiKit.Button(card, "WATCH VIDEO  +20s", Theme.accent, new Vector2(700f, 140f), () => Dismiss(_p?.OnContinueAd),
                 NixinIcons.Load(NixinIcons.Play), 36);
-            AtTop(_ad.Root, 440f, new Vector2(700f, 140f));
+            AtTop(_ad.Root, 470f, new Vector2(700f, 140f));
             _ad.Root.gameObject.AddComponent<HuntIdlePulse>().amount = 0.03f;
 
             _coins = HuntUiKit.Button(card, "+30s", Theme.glow, new Vector2(700f, 130f), () => Dismiss(_p?.OnContinueCoins),
                 HuntUiKit.CoinSprite, 44);
-            AtTop(_coins.Root, 600f, new Vector2(700f, 130f));
+            AtTop(_coins.Root, 630f, new Vector2(700f, 130f));
 
-            _retry = HuntUiKit.Button(card, "RETRY", Theme.primary, new Vector2(400f, 120f), () => Dismiss(_p?.OnRetry),
+            _retry = HuntUiKit.GlassButton(card, "RETRY", Theme.glow, new Vector2(400f, 120f), () => Dismiss(_p?.OnRetry),
                 NixinIcons.Load(NixinIcons.Restart), 46);
             HuntUiKit.Place(_retry.Root, new Vector2(0.5f, 0f), new Vector2(400f, 120f), new Vector2(90f, 110f));
 
-            _home = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Home), Theme.primary, 120f, () => Dismiss(_p?.OnHome));
+            _home = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Home), Theme.glow, 120f, () => Dismiss(_p?.OnHome));
             HuntUiKit.Place(_home.Root, new Vector2(0.5f, 0f), new Vector2(120f, 120f), new Vector2(-220f, 110f));
         }
 
@@ -635,7 +662,7 @@ namespace Game.Unity
             _coins.SetInteractable(_p.OnContinueCoins != null);
             _ad.SetLabel("WATCH VIDEO  +" + Mathf.RoundToInt(_p.AdContinueSeconds) + "s");
             _ad.gameObject.SetActive(_p.AdContinueAvailable && _p.OnContinueAd != null);
-            AtTop(_coins.Root, _ad.gameObject.activeSelf ? 600f : 460f, new Vector2(700f, 130f));
+            AtTop(_coins.Root, _ad.gameObject.activeSelf ? 630f : 490f, new Vector2(700f, 130f));
             SetBackHandler(() => Dismiss(_p.OnHome));
         }
 
@@ -698,7 +725,7 @@ namespace Game.Unity
                 HuntUiKit.CoinSprite, 46);
             AtTop(_coins.Root, 665f, new Vector2(620f, 130f));
 
-            _shop = HuntUiKit.Button(card, "GO TO SHOP", Theme.success, new Vector2(620f, 130f), () => Dismiss(_p?.OnShop),
+            _shop = HuntUiKit.GlassButton(card, "GO TO SHOP", Theme.success, new Vector2(620f, 130f), () => Dismiss(_p?.OnShop),
                 NixinIcons.Load(NixinIcons.Plus), 46);
             HuntUiKit.Place(_shop.Root, new Vector2(0.5f, 0f), new Vector2(620f, 130f), new Vector2(0f, 110f));
 
@@ -746,26 +773,51 @@ namespace Game.Unity
     public sealed class HuntPausePopup : HuntPopupBase<HuntPausePayload>
     {
         HuntPausePayload _p;
-        HuntSettingsBlock _settings;
         Text _title;
+        HuntKitIconToggle _music;
+        HuntKitIconToggle _sound;
+        HuntKitIconToggle _haptics;
 
-        protected override Vector2 CardSize => new Vector2(860f, 1100f);
+        protected override Vector2 CardSize => new Vector2(860f, 1010f);
 
         protected override void BuildContent(RectTransform card)
         {
-            _title = HuntUiKit.Ribbon(card, "PAUSED", Theme.primary, 700f);
-            _settings = HuntSettingsBlock.Build(card, 150f);
+            _title = HuntUiKit.Ribbon(card, "PAUSED", Theme.glow, 700f);
 
-            var resume = HuntUiKit.Button(card, "RESUME", Theme.glow, new Vector2(640f, 140f), () => Dismiss(_p?.OnResume),
-                NixinIcons.Load(NixinIcons.Play), 54);
-            AtTop(resume.Root, 560f, new Vector2(640f, 140f));
+            var resume = HuntUiKit.Button(card, "RESUME", Theme.glow, new Vector2(700f, 150f), () => Dismiss(_p?.OnResume),
+                NixinIcons.Load(NixinIcons.Play), 56);
+            AtTop(resume.Root, 210f, new Vector2(700f, 150f));
             resume.Root.gameObject.AddComponent<HuntIdlePulse>().amount = 0.025f;
-            var restart = HuntUiKit.Button(card, "RESTART", Theme.primary, new Vector2(640f, 120f), () => Dismiss(_p?.OnRestart),
+            var restart = HuntUiKit.GlassButton(card, "RESTART", Theme.glow, new Vector2(700f, 130f), () => Dismiss(_p?.OnRestart),
                 NixinIcons.Load(NixinIcons.Restart), 42);
-            AtTop(restart.Root, 740f, new Vector2(640f, 120f));
-            var home = HuntUiKit.Button(card, "LEAVE MISSION", Theme.danger, new Vector2(640f, 120f), () => Dismiss(_p?.OnHome),
-                NixinIcons.Load(NixinIcons.Home), 38);
-            AtTop(home.Root, 890f, new Vector2(640f, 120f));
+            AtTop(restart.Root, 410f, new Vector2(700f, 130f));
+            var home = HuntUiKit.GlassButton(card, "LEAVE MISSION", Theme.danger, new Vector2(700f, 130f), () => Dismiss(_p?.OnHome),
+                null, 40);
+            AtTop(home.Root, 570f, new Vector2(700f, 130f));
+            home.Label.color = HuntUiTheme.Lighten(Theme.danger, 0.4f);
+
+            var line = HuntUiKit.Image(card, "Divider", HuntUiSprites.White, HuntUiTheme.WithAlpha(Theme.glow, 0.25f));
+            AtTop(line.rectTransform, 750f, new Vector2(700f, 3f));
+
+            const float size = 128f;
+            _music = HuntUiKit.IconToggle(card, NixinIcons.Load(NixinIcons.Music), null, "Music", Theme.glow, size, HuntSettings.Music,
+                v =>
+                {
+                    HuntSettings.Music = v;
+                    HuntAudio.EnsureMusic();
+                });
+            HuntUiKit.Place(_music.Root, new Vector2(0.5f, 1f), new Vector2(size, size), new Vector2(-230f, -870f));
+            _sound = HuntUiKit.IconToggle(card, NixinIcons.Load(NixinIcons.Volume), NixinIcons.Load(NixinIcons.Mute), "Sound", Theme.glow,
+                size, HuntSettings.Sfx, v => HuntSettings.Sfx = v);
+            HuntUiKit.Place(_sound.Root, new Vector2(0.5f, 1f), new Vector2(size, size), new Vector2(0f, -870f));
+            _haptics = HuntUiKit.IconToggle(card, NixinIcons.Load(NixinIcons.Info), null, "Vibration", Theme.glow, size, HuntSettings.Haptics,
+                v =>
+                {
+                    HuntSettings.Haptics = v;
+                    if (v)
+                        HuntHaptics.Medium();
+                });
+            HuntUiKit.Place(_haptics.Root, new Vector2(0.5f, 1f), new Vector2(size, size), new Vector2(230f, -870f));
         }
 
         public override void Bind(HuntPausePayload payload)
@@ -773,100 +825,10 @@ namespace Game.Unity
             EnsureBuilt();
             _p = payload ?? new HuntPausePayload();
             _title.text = _p.Title;
-            _settings.Sync();
-            SetBackHandler(() => Dismiss(_p.OnResume));
-        }
-    }
-
-    // ───────────────────────────── Settings ─────────────────────────────
-
-    /// <summary>Music / Sound / Vibration toggles, shared by Pause and Settings.</summary>
-    public sealed class HuntSettingsBlock
-    {
-        HuntKitToggle _music;
-        HuntKitToggle _sfx;
-        HuntKitToggle _haptics;
-
-        public static HuntSettingsBlock Build(RectTransform card, float top)
-        {
-            var block = new HuntSettingsBlock();
-            var bg = HuntUiKit.Rounded(card, "SettingsBg", HuntUiTheme.Current.panelAlt, 40f);
-            HuntUiKit.Place(bg.rectTransform, new Vector2(0.5f, 1f), new Vector2(760f, 380f), new Vector2(0f, -top), new Vector2(0.5f, 1f));
-            block._music = HuntUiKit.Toggle(bg.transform, "Music", HuntSettings.Music, v =>
-            {
-                HuntSettings.Music = v;
-                HuntAudio.EnsureMusic();
-            });
-            HuntUiKit.Place(block._music.Root, new Vector2(0.5f, 1f), new Vector2(680f, 110f), new Vector2(0f, -70f));
-            block._sfx = HuntUiKit.Toggle(bg.transform, "Sound FX", HuntSettings.Sfx, v => HuntSettings.Sfx = v);
-            HuntUiKit.Place(block._sfx.Root, new Vector2(0.5f, 1f), new Vector2(680f, 110f), new Vector2(0f, -190f));
-            block._haptics = HuntUiKit.Toggle(bg.transform, "Vibration", HuntSettings.Haptics, v =>
-            {
-                HuntSettings.Haptics = v;
-                if (v)
-                    HuntHaptics.Medium();
-            });
-            HuntUiKit.Place(block._haptics.Root, new Vector2(0.5f, 1f), new Vector2(680f, 110f), new Vector2(0f, -310f));
-            return block;
-        }
-
-        public void Sync()
-        {
             _music.Set(HuntSettings.Music);
-            _sfx.Set(HuntSettings.Sfx);
+            _sound.Set(HuntSettings.Sfx);
             _haptics.Set(HuntSettings.Haptics);
-        }
-    }
-
-    public sealed class HuntSettingsPopup : HuntPopupBase<string>
-    {
-        HuntSettingsBlock _settings;
-
-        protected override bool FullScreen => true;
-        protected override Vector2 CardSize => new Vector2(1080f, 1920f);
-
-        /// <summary>Replace with the studio's hosted policy before release.</summary>
-        public const string PrivacyUrl = "https://nixinstudio.com/privacy";
-        public const string CompanyName = "Nixin Studio";
-        public const string ContactEmail = "support@nixinstudio.com";
-
-        protected override void BuildContent(RectTransform card)
-        {
-            // Ribbon is drawn half above its anchor for floating cards; drop it fully onto the page.
-            var title = HuntUiKit.Ribbon(card, "Settings", Theme.primary, 700f);
-            ((RectTransform)title.transform.parent).anchoredPosition = new Vector2(0f, -90f);
-            _settings = HuntSettingsBlock.Build(card, 310f);
-
-            var privacy = HuntUiKit.Button(card, "PRIVACY POLICY", Theme.primary, new Vector2(620f, 110f),
-                () => Application.OpenURL(PrivacyUrl), null, 38);
-            AtTop(privacy.Root, 770f, new Vector2(620f, 110f));
-
-            var logoTex = Resources.Load<Texture2D>("HiddenMosaic/NixinLogo");
-            if (logoTex != null)
-            {
-                var sprite = Sprite.Create(logoTex, new Rect(0f, 0f, logoTex.width, logoTex.height), new Vector2(0.5f, 0.5f), 100f);
-                var logo = HuntUiKit.Image(card, "CompanyLogo", sprite, Color.white);
-                logo.preserveAspect = true;
-                HuntUiKit.Place(logo.rectTransform, new Vector2(0.5f, 0f), new Vector2(474f, 124f), new Vector2(0f, 330f));
-            }
-
-            var name = HuntUiKit.Label(card, CompanyName, 44, Theme.ink, TextAnchor.MiddleCenter);
-            HuntUiKit.Place(name.rectTransform, new Vector2(0.5f, 0f), new Vector2(800f, 60f), new Vector2(0f, 250f));
-            var contact = HuntUiKit.Label(card, "Contact: " + ContactEmail, 34, Theme.inkSoft, TextAnchor.MiddleCenter, false,
-                FontStyle.Normal);
-            HuntUiKit.Place(contact.rectTransform, new Vector2(0.5f, 0f), new Vector2(900f, 50f), new Vector2(0f, 185f));
-            var version = HuntUiKit.Label(card, "v" + Application.version, 30, Theme.inkSoft, TextAnchor.MiddleCenter, false,
-                FontStyle.Normal);
-            HuntUiKit.Place(version.rectTransform, new Vector2(0.5f, 0f), new Vector2(600f, 44f), new Vector2(0f, 120f));
-
-            CloseButton(card, () => Dismiss());
-        }
-
-        public override void Bind(string from)
-        {
-            EnsureBuilt();
-            _settings.Sync();
-            SetBackHandler(() => Dismiss());
+            SetBackHandler(() => Dismiss(_p.OnResume));
         }
     }
 
@@ -909,7 +871,7 @@ namespace Game.Unity
                 FontStyle.Normal);
             HuntUiKit.Place(_hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(800f, 60f), new Vector2(0f, -280f));
 
-            _close = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Close), Theme.danger, 110f, () => Finish(true));
+            _close = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Close), Theme.glow, 110f, () => Finish(true));
             HuntUiKit.Place(_close.Root, new Vector2(1f, 1f), new Vector2(110f, 110f), new Vector2(-30f, -30f));
         }
 

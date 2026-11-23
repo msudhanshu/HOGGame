@@ -54,7 +54,7 @@ namespace Game.Unity
             HuntUiKit.Ribbon(card, "SHOP", Theme.accent, 600f);
 
             var coins = HuntCurrencyPill.Build(card, HuntCurrencies.Coins, null, 380f);
-            HuntUiKit.Place((RectTransform)coins.transform, new Vector2(0.5f, 1f), new Vector2(380f, 92f), new Vector2(0f, -140f));
+            HuntUiKit.Place((RectTransform)coins.transform, new Vector2(0.5f, 1f), new Vector2(380f, 92f), new Vector2(0f, -196f));
 
             BuildTabs(card);
             BuildScroll(card);
@@ -129,7 +129,7 @@ namespace Game.Unity
         void BuildTabs(RectTransform card)
         {
             var row = HuntUiKit.Rect("Tabs", card);
-            HuntUiKit.Place(row, new Vector2(0.5f, 1f), new Vector2(860f, 100f), new Vector2(0f, -250f), new Vector2(0.5f, 1f));
+            HuntUiKit.Place(row, new Vector2(0.5f, 1f), new Vector2(860f, 100f), new Vector2(0f, -280f), new Vector2(0.5f, 1f));
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 16f;
             layout.childControlWidth = true;
@@ -212,7 +212,7 @@ namespace Game.Unity
             var scrollRt = (RectTransform)scrollGo.transform;
             HuntUiKit.Stretch(scrollRt);
             scrollRt.offsetMin = new Vector2(24f, 30f);
-            scrollRt.offsetMax = new Vector2(-24f, -380f);
+            scrollRt.offsetMax = new Vector2(-24f, -410f);
 
             var viewport = HuntUiKit.Stretch(HuntUiKit.Rect("Viewport", scrollRt));
             viewport.gameObject.AddComponent<RectMask2D>();

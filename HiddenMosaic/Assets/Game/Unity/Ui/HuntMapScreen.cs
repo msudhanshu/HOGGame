@@ -96,7 +96,7 @@ namespace Game.Unity
             top.anchoredPosition = Vector2.zero;
             HuntSafeTopInset.Ensure(top);
 
-            var back = HuntUiKit.IconButton(top, NixinIcons.Load(NixinIcons.ChevronLeft), theme.primary, 120f, onBack);
+            var back = HuntUiKit.IconButton(top, NixinIcons.Load(NixinIcons.ChevronLeft), theme.glow, 120f, onBack);
             HuntUiKit.Place(back.Root, new Vector2(0f, 0.5f), new Vector2(120f, 120f), new Vector2(100f, 0f));
             var menu = HuntUiKit.IconButton(top, NixinIcons.Load(NixinIcons.Menu), theme.glow, 120f, OpenDrawer);
             HuntUiKit.Place(menu.Root, new Vector2(0f, 0.5f), new Vector2(120f, 120f), new Vector2(250f, 0f));
@@ -352,7 +352,7 @@ namespace Game.Unity
             var face = HuntUiKit.Image(root, "Ring", HuntUiSprites.Circle, ring, true);
             HuntUiKit.Stretch(face.rectTransform);
             var inner = HuntUiKit.Image(root, "Inner", HuntUiSprites.Circle,
-                isCurrent ? theme.glow : unlocked ? theme.panelAlt : theme.deep);
+                isCurrent ? theme.glow : unlocked ? theme.panelAlt : HuntUiTheme.Lighten(theme.locked, 0.45f));
             HuntUiKit.Stretch(inner.rectTransform, size * 0.12f);
 
             var thumb = hog ? PhotoHuntThumbnail(node) : null;

@@ -314,7 +314,7 @@ namespace Game.Unity
             _clock.Tick(Time.deltaTime);
             var urgent = _clock.Remaining <= HuntRemoteConfig.UrgentThreshold;
             if (hud != null)
-                hud.RefreshTimer(_clock.Remaining, urgent);
+                hud.RefreshTimer(_clock.Remaining, urgent, _clock.RemainingFraction);
             var second = Mathf.CeilToInt(_clock.Remaining);
             if (urgent && second != _lastTickSecond && second > 0)
                 HuntAudio.Clip(second <= 3 ? HuntTickSound.FinalTick : HuntTickSound.Tick);
@@ -358,7 +358,7 @@ namespace Game.Unity
             if (hud != null)
             {
                 hud.Refresh("+30s!");
-                hud.RefreshTimer(_clock.Remaining, false);
+                hud.RefreshTimer(_clock.Remaining, false, _clock.RemainingFraction);
             }
         }
 
@@ -431,7 +431,7 @@ namespace Game.Unity
                 hud.Bind(_director);
                 hud.HideActionButtons();
                 hud.SetPlayControls(false);
-                hud.RefreshTimer(_clock.Remaining, false);
+                hud.RefreshTimer(_clock.Remaining, false, _clock.RemainingFraction);
                 hud.Refresh(Pointer.current is Mouse
                     ? "Hover over a target to lock, click to shoot"
                     : "Drag the lens over a target to lock, lift to shoot");

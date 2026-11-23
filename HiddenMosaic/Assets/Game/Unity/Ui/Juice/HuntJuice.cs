@@ -202,4 +202,35 @@ namespace Game.Unity
             transform.localPosition = _base + off;
         }
     }
+
+    /// <summary>Two-colour vertical gradient across a Text (logo title).</summary>
+    [RequireComponent(typeof(Graphic))]
+    public sealed class HuntTextGradient : BaseMeshEffect
+    {
+        public Color top = Color.white;
+        public Color bottom = Color.gray;
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!IsActive() || vh.currentVertCount == 0)
+                return;
+            var v = new UIVertex();
+            var min = float.MaxValue;
+            var max = float.MinValue;
+            for (var i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref v, i);
+                min = Mathf.Min(min, v.position.y);
+                max = Mathf.Max(max, v.position.y);
+            }
+
+            var span = Mathf.Max(0.001f, max - min);
+            for (var i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref v, i);
+                v.color = Color.Lerp(bottom, top, (v.position.y - min) / span);
+                vh.SetUIVertex(v, i);
+            }
+        }
+    }
 }

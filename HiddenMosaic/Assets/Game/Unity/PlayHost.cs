@@ -172,7 +172,7 @@ namespace Game.Unity
             if (hud != null)
             {
                 var urgent = _clock.Remaining <= HuntRemoteConfig.UrgentThreshold;
-                hud.RefreshTimer(_clock.Remaining, urgent);
+                hud.RefreshTimer(_clock.Remaining, urgent, _clock.RemainingFraction);
                 PlayCountdownTick(urgent);
             }
 
@@ -268,7 +268,7 @@ namespace Game.Unity
             {
                 hud.Refresh("+" + Mathf.RoundToInt(seconds) + "s!");
                 hud.SetPlayControls(true);
-                hud.RefreshTimer(_clock.Remaining, false);
+                hud.RefreshTimer(_clock.Remaining, false, _clock.RemainingFraction);
                 HuntFx.PopText((RectTransform)hud.transform, new Vector2(0f, 200f), "+" + Mathf.RoundToInt(seconds) + "s",
                     HuntUiTheme.Current.accent, 110);
             }
@@ -398,7 +398,7 @@ namespace Game.Unity
             _lastTickSecond = -1;
             if (hud == null)
                 return;
-            hud.RefreshTimer(_clock.Remaining, _clock.Remaining <= HuntRemoteConfig.UrgentThreshold);
+            hud.RefreshTimer(_clock.Remaining, _clock.Remaining <= HuntRemoteConfig.UrgentThreshold, _clock.RemainingFraction);
             HuntFx.PopText((RectTransform)hud.transform, new Vector2(0f, 200f), "+" + Mathf.RoundToInt(seconds) + "s",
                 HuntUiTheme.Current.success, 110);
         }
@@ -677,6 +677,8 @@ namespace Game.Unity
             {
                 Title = dailyBonus > 0 ? "DAILY HUNT CLEARED" : next == null ? "ALL LEVELS DONE" : stars == 3 ? "PERFECT" : "TIMELINE SECURED",
                 Stars = stars,
+                TimeLeftSeconds = _clock.Remaining,
+                HintsUsed = _hintsUsed,
                 Coins = coins,
                 FirstClear = first,
                 CanDouble = Monetization.IsAvailable(HuntPlacements.DoubleCoins),
@@ -938,7 +940,7 @@ namespace Game.Unity
             {
                 hud.SetStampCatalog(_catalog);
                 hud.Bind(_director);
-                hud.RefreshTimer(_clock.Remaining, false);
+                hud.RefreshTimer(_clock.Remaining, false, _clock.RemainingFraction);
                 hud.SetPlayControls(true);
                 hud.RefreshHints();
                 hud.PopIcons();

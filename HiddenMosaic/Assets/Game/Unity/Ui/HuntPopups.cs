@@ -40,6 +40,7 @@ namespace Game.Unity
         }
 
         public static bool AnyOpen => NixinStoreEngagement.IsPopupOpen
+            || HuntSettingsLauncher.IsOpen
             || (UiNavigator.Current != null && UiNavigator.Current.IsBlocking);
 
         public static void CloseAll()
@@ -81,7 +82,7 @@ namespace Game.Unity
 
         public static void Settings(string from)
         {
-            Open<HuntSettingsPopup, string>(from ?? "");
+            HuntSettingsLauncher.Show();
         }
 
         public static void Shop(string from, Action onClosed = null)

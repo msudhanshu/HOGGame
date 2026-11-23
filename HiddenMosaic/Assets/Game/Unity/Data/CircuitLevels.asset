@@ -1,0 +1,270 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1853867b4d4bb4ccc9eafdea618abd2a, type: 3}
+  m_Name: CircuitLevels
+  m_EditorClassIdentifier: Game.Unity::Game.Unity.Circuit.CircuitLevelSet
+  palette:
+    mask: {r: 0.12156863, g: 0.36862746, b: 0.2, a: 1}
+    maskShade: {r: 0.09019608, g: 0.2901961, b: 0.15686275, a: 1}
+    boardEdge: {r: 0.7882353, g: 0.7254902, b: 0.5411765, a: 1}
+    trace: {r: 0.18431373, g: 0.47843137, b: 0.2627451, a: 1}
+    traceHi: {r: 0.23529412, g: 0.5686275, b: 0.32156864, a: 1}
+    silk: {r: 0.93333334, g: 0.9411765, b: 0.9019608, a: 1}
+    hole: {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    tin: {r: 0.7254902, g: 0.74509805, b: 0.7607843, a: 1}
+    tinHi: {r: 0.9490196, g: 0.95686275, b: 0.9607843, a: 1}
+    copperBare: {r: 0.78431374, g: 0.45490196, b: 0.22745098, a: 1}
+    coldPad: {r: 0.49411765, g: 0.47843137, b: 0.4392157, a: 1}
+    via: {r: 0.6039216, g: 0.6392157, b: 0.6039216, a: 1}
+    lead: {r: 0.7647059, g: 0.78039217, b: 0.79607844, a: 1}
+    resistorBody: {r: 0.8509804, g: 0.7529412, b: 0.5411765, a: 1}
+    resistorBodyHi: {r: 0.9372549, g: 0.8666667, b: 0.6901961, a: 1}
+    diodeBody: {r: 0.10980392, g: 0.10980392, b: 0.11764706, a: 1}
+    diodeBand: {r: 0.84313726, g: 0.85490197, b: 0.8666667, a: 1}
+    smdBody: {r: 0.101960786, g: 0.101960786, b: 0.10980392, a: 1}
+    smdText: {r: 0.8862745, g: 0.8862745, b: 0.8862745, a: 1}
+    ceramicBody: {r: 0.7254902, g: 0.5411765, b: 0.34509805, a: 1}
+    capCan: {r: 0.11372549, g: 0.24313726, b: 0.4862745, a: 1}
+    capTop: {r: 0.76862746, g: 0.7921569, b: 0.8156863, a: 1}
+    capTopHi: {r: 0.92941177, g: 0.9411765, b: 0.9529412, a: 1}
+    capStripe: {r: 0.7882353, g: 0.827451, b: 0.89411765, a: 1}
+    burnt: {r: 0.16862746, g: 0.101960786, b: 0.07058824, a: 1}
+    burntHot: {r: 0.8862745, g: 0.32941177, b: 0.105882354, a: 1}
+    scorch: {r: 0.05, g: 0.03, b: 0.02, a: 0.7}
+    inductorBody: {r: 0.20392157, g: 0.21568628, b: 0.23529412, a: 1}
+    inductorRing: {r: 0.70980394, g: 0.44313726, b: 0.22745098, a: 1}
+    icBody: {r: 0.11764706, g: 0.12156863, b: 0.13725491, a: 1}
+    icBodyHi: {r: 0.17254902, g: 0.1764706, b: 0.2, a: 1}
+    icText: {r: 0.6509804, g: 0.6666667, b: 0.6901961, a: 1}
+    crystal: {r: 0.78431374, g: 0.8039216, b: 0.827451, a: 1}
+    crystalHi: {r: 0.93333334, g: 0.94509804, b: 0.95686275, a: 1}
+    bulbSocket: {r: 0.22745098, g: 0.22745098, b: 0.24313726, a: 1}
+    bulbGlass: {r: 0.86, g: 0.9, b: 0.93, a: 0.92}
+    filament: {r: 0.35686275, g: 0.2901961, b: 0.22745098, a: 1}
+    jackBody: {r: 0.14509805, g: 0.3882353, b: 0.65882355, a: 1}
+    jackScrew: {r: 0.7882353, g: 0.80784315, b: 0.827451, a: 1}
+    leds:
+    - {r: 0.827451, g: 0.14117648, b: 0.10980392, a: 1}
+    - {r: 0.16862746, g: 0.72156864, b: 0.2901961, a: 1}
+    - {r: 0.9098039, g: 0.77254903, b: 0.101960786, a: 1}
+    - {r: 0.18431373, g: 0.41960785, b: 0.8784314, a: 1}
+    - {r: 0.9098039, g: 0.9254902, b: 0.9411765, a: 1}
+    glowTarget: {r: 0.25, g: 0.62, b: 1, a: 0.95}
+    glowOther: {r: 1, g: 0.66, b: 0.15, a: 0.95}
+    current: {r: 1, g: 0.86, b: 0.25, a: 0.95}
+    lit: {r: 1, g: 0.93, b: 0.55, a: 0.9}
+    shortFlash: {r: 1, g: 0.3, b: 0.12, a: 0.95}
+  levels:
+  - id: circuit_1
+    title: Repair Bench 1
+    generator:
+      Seed: 1000
+      Width: 22
+      Height: 34
+      Branches: 1
+      ExtraSeriesMin: 0
+      ExtraSeriesMax: 1
+      DecouplingCaps: 1
+      Ics: 0
+      PassivesPerIc: 3
+      BusLinesPerIc: 2
+      Crystals: 0
+      Transistors: 0
+      SmdFill: 2
+      StitchVias: 4
+      TestPoints: 0
+      TraceGaps: 1
+      ColdJoints: 0
+      WrongResistors: 1
+      ReversedParts: 0
+      BurntCaps: 0
+    glassRadius: 0.15
+    zoom: 3
+    timeLimitSeconds: 120
+    scanner: 
+    newBoardOnRetry: 0
+    waves:
+      waveSize: 0
+      waveCount: 0
+      dwellSeconds: 0.6
+      glowTarget: 1
+      glowOther: 1
+  - id: circuit_2
+    title: Repair Bench 2
+    generator:
+      Seed: 1037
+      Width: 28
+      Height: 44
+      Branches: 2
+      ExtraSeriesMin: 0
+      ExtraSeriesMax: 1
+      DecouplingCaps: 1
+      Ics: 1
+      PassivesPerIc: 3
+      BusLinesPerIc: 2
+      Crystals: 0
+      Transistors: 0
+      SmdFill: 4
+      StitchVias: 8
+      TestPoints: 1
+      TraceGaps: 1
+      ColdJoints: 0
+      WrongResistors: 1
+      ReversedParts: 1
+      BurntCaps: 0
+    glassRadius: 0.14400001
+    zoom: 3.7
+    timeLimitSeconds: 150
+    scanner: 
+    newBoardOnRetry: 0
+    waves:
+      waveSize: 0
+      waveCount: 0
+      dwellSeconds: 0.6
+      glowTarget: 1
+      glowOther: 1
+  - id: circuit_3
+    title: Repair Bench 3
+    generator:
+      Seed: 1074
+      Width: 34
+      Height: 54
+      Branches: 2
+      ExtraSeriesMin: 1
+      ExtraSeriesMax: 2
+      DecouplingCaps: 1
+      Ics: 2
+      PassivesPerIc: 4
+      BusLinesPerIc: 3
+      Crystals: 1
+      Transistors: 1
+      SmdFill: 6
+      StitchVias: 12
+      TestPoints: 2
+      TraceGaps: 1
+      ColdJoints: 1
+      WrongResistors: 1
+      ReversedParts: 1
+      BurntCaps: 0
+    glassRadius: 0.138
+    zoom: 4.4
+    timeLimitSeconds: 180
+    scanner: 
+    newBoardOnRetry: 0
+    waves:
+      waveSize: 2
+      waveCount: 2
+      dwellSeconds: 0.6
+      glowTarget: 1
+      glowOther: 1
+  - id: circuit_4
+    title: Repair Bench 4
+    generator:
+      Seed: 1111
+      Width: 42
+      Height: 66
+      Branches: 3
+      ExtraSeriesMin: 1
+      ExtraSeriesMax: 2
+      DecouplingCaps: 2
+      Ics: 3
+      PassivesPerIc: 5
+      BusLinesPerIc: 4
+      Crystals: 1
+      Transistors: 2
+      SmdFill: 10
+      StitchVias: 20
+      TestPoints: 3
+      TraceGaps: 2
+      ColdJoints: 1
+      WrongResistors: 1
+      ReversedParts: 1
+      BurntCaps: 1
+    glassRadius: 0.132
+    zoom: 5.1
+    timeLimitSeconds: 210
+    scanner: 
+    newBoardOnRetry: 0
+    waves:
+      waveSize: 2
+      waveCount: 2
+      dwellSeconds: 0.6
+      glowTarget: 1
+      glowOther: 1
+  - id: circuit_5
+    title: Repair Bench 5
+    generator:
+      Seed: 1148
+      Width: 52
+      Height: 80
+      Branches: 3
+      ExtraSeriesMin: 1
+      ExtraSeriesMax: 3
+      DecouplingCaps: 2
+      Ics: 5
+      PassivesPerIc: 6
+      BusLinesPerIc: 5
+      Crystals: 2
+      Transistors: 4
+      SmdFill: 18
+      StitchVias: 30
+      TestPoints: 4
+      TraceGaps: 2
+      ColdJoints: 1
+      WrongResistors: 2
+      ReversedParts: 1
+      BurntCaps: 1
+    glassRadius: 0.126
+    zoom: 5.8
+    timeLimitSeconds: 240
+    scanner: 
+    newBoardOnRetry: 0
+    waves:
+      waveSize: 2
+      waveCount: 3
+      dwellSeconds: 0.6
+      glowTarget: 1
+      glowOther: 1
+  - id: circuit_6
+    title: Repair Bench 6
+    generator:
+      Seed: 1185
+      Width: 64
+      Height: 100
+      Branches: 4
+      ExtraSeriesMin: 1
+      ExtraSeriesMax: 3
+      DecouplingCaps: 3
+      Ics: 8
+      PassivesPerIc: 7
+      BusLinesPerIc: 6
+      Crystals: 3
+      Transistors: 6
+      SmdFill: 30
+      StitchVias: 50
+      TestPoints: 5
+      TraceGaps: 2
+      ColdJoints: 2
+      WrongResistors: 2
+      ReversedParts: 1
+      BurntCaps: 1
+    glassRadius: 0.12
+    zoom: 6.5
+    timeLimitSeconds: 270
+    scanner: 
+    newBoardOnRetry: 0
+    waves:
+      waveSize: 3
+      waveCount: 2
+      dwellSeconds: 0.6
+      glowTarget: 1
+      glowOther: 1

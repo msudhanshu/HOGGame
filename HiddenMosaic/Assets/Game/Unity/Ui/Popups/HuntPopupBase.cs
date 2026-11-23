@@ -118,7 +118,7 @@ namespace Game.Unity
 
         protected HuntKitButton CloseButton(RectTransform card, Action onClose)
         {
-            var b = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Close), Theme.danger, 96f, onClose);
+            var b = HuntUiKit.IconButton(card, NixinIcons.Load(NixinIcons.Close), Theme.glow, 96f, onClose);
             HuntUiKit.Place(b.Root, new Vector2(1f, 1f), new Vector2(96f, 96f), new Vector2(-6f, -6f));
             b.Button.GetComponent<HuntButtonJuice>().sfx = NixinAudio.Cancel;
             return b;
