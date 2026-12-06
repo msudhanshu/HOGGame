@@ -11,9 +11,9 @@ namespace Game.Unity
     [DefaultExecutionOrder(-200)]
     public sealed class HuntHud : MonoBehaviour
     {
-        public const float BarHeight = 220f;
+        public const float BarHeight = 150f;
         public const float IconSide = 128f;
-        const float BarScreenFraction = 0.115f;
+        const float BarScreenFraction = 0.078f;
         const int TitleFontSize = 40;
         const int StatusFontSize = 30;
         const float ReferenceHeight = 1920f;
@@ -51,7 +51,7 @@ namespace Game.Unity
         HuntTargetStrip _targets;
         RectTransform _brackets;
         RectTransform _radarLayer;
-        Coroutine _radar;
+        HuntPanArrows _panArrows;
 
         /// <summary>Canvas units (of ReferenceHeight) the top row + target strip take from the play area.</summary>
         const float ArenaTopReserve = (HuntTargetStrip.Top + HuntTargetStrip.Height + 14f) / ReferenceHeight;
@@ -61,6 +61,17 @@ namespace Game.Unity
         void Awake()
         {
             EnsureReady();
+        }
+
+        /// <summary>Hides the whole HUD (timer, targets, dock) while the level card is up.</summary>
+        public void SetHidden(bool hidden)
+        {
+            var group = GetComponent<CanvasGroup>();
+            if (group == null)
+                group = gameObject.AddComponent<CanvasGroup>();
+            group.alpha = hidden ? 0f : 1f;
+            group.blocksRaycasts = !hidden;
+            group.interactable = !hidden;
         }
 
         void LateUpdate()
@@ -142,6 +153,9 @@ namespace Game.Unity
 
             _radarLayer = HuntUiKit.Stretch(HuntUiKit.Rect("RadarLayer", rootRect));
             _radarLayer.SetSiblingIndex(1);
+
+            _panArrows = HuntPanArrows.Build(rootRect);
+            _panArrows.transform.SetSiblingIndex(2);
         }
 
         /// <summary>Legacy LED timer panel is hidden; the design timer chip (EnsureArenaUi) replaces it.</summary>
@@ -241,6 +255,14 @@ namespace Game.Unity
             Refresh();
             SetPlayControls(true);
             RefreshHints();
+        }
+
+        /// <summary>Scroll arrows follow this camera's pan room (none shown when the board does not overflow).</summary>
+        public void BindPanArrows(HuntBoardCamera board)
+        {
+            EnsureReady();
+            if (_panArrows != null)
+                _panArrows.Bind(board);
         }
 
         public void ApplyPlayViewport(Camera camera)
@@ -700,7 +722,7 @@ namespace Game.Unity
         void OnBackClicked() => BackRequested.Invoke();
         void OnLensClicked() => LensRequested.Invoke();
 
-        /// <summary>Re-reads every hint's stock / coin price (wallet changed, level start).</summary>
+        /// <summary>Re-reads every powerup's stock / price / unlock (wallet changed, level start).</summary>
         public void RefreshHints()
         {
             EnsureReady();
@@ -708,14 +730,89 @@ namespace Game.Unity
                 _dock.Refresh();
         }
 
-        /// <summary>Lights one dock slot while its effect runs; null = back to normal.</summary>
-        public void SetActiveHint(HuntHintKind? kind)
+        /// <summary>Level toughness (1-5) - powerup coin prices follow it.</summary>
+        public void SetHintToughness(int toughness)
         {
+            EnsureReady();
             if (_dock != null)
-                _dock.SetActive(kind);
+                _dock.SetToughness(toughness);
         }
 
-        /// <summary>Temporarily covers the target strip with a coloured message (radar sweep ...).</summary>
+        /// <summary>Countdown ring on a dock slot; negative = effect not running.</summary>
+        public void SetHintRunning(HuntHintKind kind, float remainingFrac)
+        {
+            if (_dock != null)
+                _dock.SetRunning(kind, remainingFrac);
+        }
+
+        public void HighlightHintSlot(HuntHintKind kind)
+        {
+            if (_dock != null)
+                _dock.Highlight(kind);
+        }
+
+        public RectTransform HintSlotRect(HuntHintKind kind) => _dock != null ? _dock.SlotRect(kind) : null;
+
+        /// <summary>Timer chip turns icy while Time Freeze holds the clock.</summary>
+        public void SetTimerFrozen(bool frozen)
+        {
+            if (_timerChip != null)
+                _timerChip.SetFrozen(frozen);
+        }
+
+        // ───────────── effect chip (small pill just under the target strip; never hides the targets) ─────────────
+
+        RectTransform _effectChip;
+        Image _effectChipEdge;
+        Text _effectChipText;
+        Coroutine _effectChipHide;
+
+        public void ShowEffectChip(string text, Color color, float seconds)
+        {
+            if (_radarLayer == null)
+                return;
+            if (_effectChip == null)
+            {
+                var theme = HuntUiTheme.Current;
+                var bg = HuntUiKit.Rounded(transform, "EffectChip", HuntUiTheme.WithAlpha(theme.deep, 0.9f), 32f);
+                _effectChip = bg.rectTransform;
+                _effectChip.anchorMin = _effectChip.anchorMax = new Vector2(0.5f, 1f);
+                _effectChip.pivot = new Vector2(0.5f, 1f);
+                _effectChip.sizeDelta = new Vector2(560f, 64f);
+                _effectChipEdge = HuntUiKit.NeonEdge(bg.transform, color, 32f, 1f);
+                _effectChipText = HuntUiKit.Label(bg.transform, "", 28, Color.white, TextAnchor.MiddleCenter, false,
+                    FontStyle.Bold, true);
+                HuntSafeTopInset.Ensure(_effectChip);
+            }
+
+            var top = HuntTargetStrip.Top + HuntTargetStrip.Height + 12f;
+            _effectChip.anchoredPosition = new Vector2(0f, -top);
+            _effectChip.gameObject.SetActive(true);
+            _effectChip.SetAsLastSibling();
+            _effectChipEdge.color = color;
+            _effectChipText.text = text;
+            HuntTweener.Scale(_effectChip, new Vector3(0.6f, 0.6f, 1f), Vector3.one, 0.25f, Ease.OutBack);
+            if (_effectChipHide != null)
+                StopCoroutine(_effectChipHide);
+            _effectChipHide = StartCoroutine(HideEffectChipAfter(seconds));
+        }
+
+        IEnumerator HideEffectChipAfter(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, seconds));
+            HideEffectChip();
+        }
+
+        public void HideEffectChip()
+        {
+            if (_effectChipHide != null)
+                StopCoroutine(_effectChipHide);
+            _effectChipHide = null;
+            if (_effectChip != null)
+                _effectChip.gameObject.SetActive(false);
+        }
+
+        /// <summary>Old banner API (kept for callers outside the powerup flow).</summary>
         public void ShowBanner(string text, Color color)
         {
             if (_targets != null)
@@ -728,59 +825,274 @@ namespace Game.Unity
                 _targets.HideBanner();
         }
 
-        /// <summary>Pulsing rings over world positions (radar hint). Follows the camera for <paramref name="seconds"/>.</summary>
-        public void ShowRadar(System.Collections.Generic.IList<Vector3> worldPositions, Camera camera, float seconds)
+        /// <summary>Glow on the strip chip of the spotlighted target (null clears).</summary>
+        public void HighlightTarget(string name)
         {
-            if (_radarLayer == null || camera == null || worldPositions == null)
+            if (_targets != null)
+                _targets.Highlight(name);
+        }
+
+        // ───────────── world-anchored markers (spotlight + radar zones) ─────────────
+        // Positioned from Canvas.willRenderCanvases (after every LateUpdate, so after the board camera has
+        // moved) and tested in screen pixels against the camera's own play viewport - no dependence on
+        // layout rects, which can be stale mid-frame.
+
+        Camera _markerCamera;
+        bool _markerHooked;
+
+        void OnEnable() => HookMarkers(true);
+
+        void OnDisable() => HookMarkers(false);
+
+        void HookMarkers(bool on)
+        {
+            if (on == _markerHooked)
                 return;
+            _markerHooked = on;
+            if (on)
+                Canvas.willRenderCanvases += UpdateMarkers;
+            else
+                Canvas.willRenderCanvases -= UpdateMarkers;
+        }
+
+        void UpdateMarkers()
+        {
+            if (_markerCamera == null || _radarLayer == null)
+                return;
+            if (_spot != null)
+                UpdateSpotlight(_markerCamera);
+            if (_zones.Count > 0)
+                UpdateZones(_markerCamera);
+        }
+
+        Vector2 ScreenToLocal(Vector2 screen)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_radarLayer, screen, null, out var local);
+            return local;
+        }
+
+        /// <summary>Canvas units per screen pixel (CanvasScaler aware).</summary>
+        float LocalPerPixel => Mathf.Max(0.0001f, Vector2.Distance(ScreenToLocal(Vector2.zero), ScreenToLocal(Vector2.right)));
+
+        float WorldRadiusToPixels(Camera camera, Vector3 world, float radius)
+        {
+            var a = camera.WorldToScreenPoint(world);
+            var b = camera.WorldToScreenPoint(world + camera.transform.right * radius);
+            return Vector2.Distance(a, b);
+        }
+
+        RectTransform _spot;
+        RectTransform _spotArrow;
+        Transform _spotTarget;
+        float _spotWorldRadius;
+        CanvasGroup _spotGroup;
+        MosaicGlass _spotGlass;
+        float _spotAlpha = 1f;
+
+        /// <summary>Lens distance (in lens radii) at which the spotlight is fully shown / fully faded.</summary>
+        const float SpotFadeFar = 1.6f;
+        const float SpotFadeNear = 0.2f;
+
+        /// <summary>Spotlight powerup: ring + crosshair pinned on <paramref name="target"/> until cleared.
+        /// When the target is outside the play viewport an arrow at its edge points to it.</summary>
+        public void ShowSpotlight(Transform target, float worldRadius, Camera camera, MosaicGlass glass = null)
+        {
+            ClearSpotlight();
+            if (_radarLayer == null || target == null || camera == null)
+                return;
+            var color = HuntUiTheme.Current.accent;
+            var ring = HuntUiKit.Image(_radarLayer, "Spotlight", HuntUiSprites.Radial, HuntUiTheme.WithAlpha(color, 0.22f));
+            _spot = ring.rectTransform;
+            var edge = HuntUiKit.Image(ring.transform, "Ring", HuntUiSprites.Ring, color);
+            HuntUiKit.Stretch(edge.rectTransform);
+            var cross = HuntUiKit.Image(ring.transform, "Cross", HuntUiSprites.GlyphCrosshair, HuntUiTheme.WithAlpha(Color.white, 0.9f));
+            HuntUiKit.Stretch(cross.rectTransform, -18f);
+            var pulse = ring.gameObject.AddComponent<HuntIdlePulse>();
+            pulse.amount = 0.08f;
+            pulse.speed = 5f;
+            _spotGroup = ring.gameObject.AddComponent<CanvasGroup>();
+            _spotGroup.blocksRaycasts = false;
+            _spotGroup.interactable = false;
+            _spotGlass = glass;
+            _spotAlpha = 1f;
+
+            var arrow = HuntUiKit.Image(_radarLayer, "SpotArrow", HuntUiSprites.GlyphArrow, color);
+            _spotArrow = arrow.rectTransform;
+            _spotArrow.sizeDelta = new Vector2(90f, 90f);
+            _spotArrow.gameObject.SetActive(false);
+
+            _spotTarget = target;
+            _spotWorldRadius = Mathf.Max(0.01f, worldRadius);
+            _markerCamera = camera;
+            UpdateSpotlight(camera);
+        }
+
+        public bool SpotlightActive => _spot != null;
+
+        void UpdateSpotlight(Camera camera)
+        {
+            if (_spotTarget == null)
+            {
+                ClearSpotlight();
+                return;
+            }
+
+            var world = _spotTarget.position;
+            var screen = camera.WorldToScreenPoint(world);
+            var view = camera.pixelRect;
+            var radiusPx = WorldRadiusToPixels(camera, world, _spotWorldRadius);
+            // On screen = centre inside the play viewport (small tolerance so edge targets keep the ring).
+            var inside = screen.z > 0f && screen.x >= view.xMin && screen.x <= view.xMax && screen.y >= view.yMin && screen.y <= view.yMax;
+            var perPx = LocalPerPixel;
+
+            if (_spot.gameObject.activeSelf != inside)
+                _spot.gameObject.SetActive(inside);
+            if (_spotArrow.gameObject.activeSelf == inside)
+                _spotArrow.gameObject.SetActive(!inside);
+
+            if (inside)
+            {
+                var size = Mathf.Max(150f, radiusPx * perPx * 2.6f);
+                _spot.sizeDelta = new Vector2(size, size);
+                _spot.anchoredPosition = ScreenToLocal(screen);
+                FadeSpotForLens(world);
+                return;
+            }
+
+            // Arrow on the viewport border (inset), pointing from the viewport centre towards the target.
+            var inset = 60f / perPx;
+            var inner = new Rect(view.xMin + inset, view.yMin + inset, Mathf.Max(1f, view.width - inset * 2f),
+                Mathf.Max(1f, view.height - inset * 2f));
+            var c = inner.center;
+            var dir = new Vector2(screen.x, screen.y) - c;
+            if (screen.z < 0f)
+                dir = -dir;
+            if (dir.sqrMagnitude < 0.01f)
+                dir = Vector2.up;
+            var sx = Mathf.Abs(dir.x) > 0.001f ? inner.width * 0.5f / Mathf.Abs(dir.x) : float.MaxValue;
+            var sy = Mathf.Abs(dir.y) > 0.001f ? inner.height * 0.5f / Mathf.Abs(dir.y) : float.MaxValue;
+            var edgePoint = c + dir * Mathf.Min(sx, sy);
+            _spotArrow.anchoredPosition = ScreenToLocal(edgePoint);
+            _spotArrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
+        }
+
+        /// <summary>The marker fades out as the magnifier closes in on the target (gone when the lens is centred
+        /// on it) and comes back if the lens moves away. Eased over time so it never pops.</summary>
+        void FadeSpotForLens(Vector3 world)
+        {
+            if (_spotGroup == null)
+                return;
+            var target = 1f;
+            if (_spotGlass != null && _spotGlass.isActiveAndEnabled)
+            {
+                var lens = _spotGlass.GlassWorld;
+                var radius = Mathf.Max(0.001f, _spotGlass.GlassWorldRadius);
+                var d = Vector2.Distance(new Vector2(lens.x, lens.y), new Vector2(world.x, world.y)) / radius;
+                target = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SpotFadeNear, SpotFadeFar, d));
+            }
+
+            _spotAlpha = Mathf.MoveTowards(_spotAlpha, target, Time.unscaledDeltaTime * 4f);
+            _spotGroup.alpha = _spotAlpha;
+        }
+
+        public void ClearSpotlight()
+        {
+            if (_spot != null)
+                Destroy(_spot.gameObject);
+            if (_spotArrow != null)
+                Destroy(_spotArrow.gameObject);
+            _spot = null;
+            _spotArrow = null;
+            _spotTarget = null;
+            _spotGroup = null;
+            _spotGlass = null;
+            HighlightTarget(null);
+        }
+
+        sealed class RadarZone
+        {
+            public RectTransform Rect;
+            public Vector3 Center;
+        }
+
+        readonly System.Collections.Generic.Dictionary<string, RadarZone> _zones =
+            new System.Collections.Generic.Dictionary<string, RadarZone>();
+        float _zoneWorldRadius;
+
+        /// <summary>Radar powerup: one soft zone per target (centres already offset by the caller), each with the
+        /// target's icon so the player knows what to look for there. Lives until <see cref="ClearRadar"/>;
+        /// <see cref="RemoveRadarZone"/> shrinks one away when its target is found.</summary>
+        public void ShowRadarZones(System.Collections.Generic.IList<string> names,
+            System.Collections.Generic.IList<Vector3> centers, float worldRadius, Camera camera, float seconds = 0f)
+        {
             ClearRadar();
-            _radar = StartCoroutine(RadarRoutine(worldPositions, camera, seconds));
+            if (_radarLayer == null || camera == null || names == null || centers == null)
+                return;
+            var violet = HuntUiTheme.Current.violet;
+            for (var i = 0; i < names.Count && i < centers.Count; i++)
+            {
+                var zone = HuntUiKit.Image(_radarLayer, "Zone_" + names[i], HuntUiSprites.Radial, HuntUiTheme.WithAlpha(violet, 0.35f));
+                var ring = HuntUiKit.Image(zone.transform, "Ring", HuntUiSprites.Ring, HuntUiTheme.WithAlpha(violet, 0.7f));
+                HuntUiKit.Stretch(ring.rectTransform);
+                var stamp = _stamps != null ? _stamps.GetStamp(names[i]) : null;
+                if (stamp != null)
+                {
+                    var badge = HuntUiKit.Image(zone.transform, "Badge", HuntUiSprites.Circle, HuntUiTheme.WithAlpha(HuntUiTheme.Current.deep, 0.85f));
+                    HuntUiKit.Place(badge.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(96f, 96f));
+                    var icon = HuntUiKit.Image(badge.transform, "Icon", stamp, Color.white);
+                    icon.preserveAspect = true;
+                    HuntUiKit.Stretch(icon.rectTransform, 14f);
+                }
+
+                var pulse = zone.gameObject.AddComponent<HuntIdlePulse>();
+                pulse.amount = 0.04f;
+                pulse.speed = 4f;
+                _zones[names[i]] = new RadarZone { Rect = zone.rectTransform, Center = centers[i] };
+            }
+
+            _zoneWorldRadius = worldRadius;
+            _markerCamera = camera;
+            UpdateZones(camera);
+        }
+
+        void UpdateZones(Camera camera)
+        {
+            var perPx = LocalPerPixel;
+            foreach (var zone in _zones.Values)
+            {
+                if (zone.Rect == null)
+                    continue;
+                var screen = camera.WorldToScreenPoint(zone.Center);
+                var size = Mathf.Max(160f, WorldRadiusToPixels(camera, zone.Center, _zoneWorldRadius) * perPx * 2f);
+                zone.Rect.sizeDelta = new Vector2(size, size);
+                zone.Rect.anchoredPosition = ScreenToLocal(screen);
+            }
+        }
+
+        public void RemoveRadarZone(string name)
+        {
+            if (name == null || !_zones.TryGetValue(name, out var entry))
+                return;
+            _zones.Remove(name);
+            var zone = entry.Rect;
+            if (zone == null)
+                return;
+            var pulse = zone.GetComponent<HuntIdlePulse>();
+            if (pulse != null)
+                pulse.enabled = false;
+            HuntTweener.Scale(zone, Vector3.one, Vector3.zero, 0.25f, Ease.InBack, 0f, () =>
+            {
+                if (zone != null)
+                    Destroy(zone.gameObject);
+            });
         }
 
         public void ClearRadar()
         {
-            if (_radar != null)
-                StopCoroutine(_radar);
-            _radar = null;
-            if (_radarLayer != null)
-                for (var i = _radarLayer.childCount - 1; i >= 0; i--)
-                    Destroy(_radarLayer.GetChild(i).gameObject);
-        }
-
-        IEnumerator RadarRoutine(System.Collections.Generic.IList<Vector3> world, Camera camera, float seconds)
-        {
-            var violet = HuntUiTheme.Current.violet;
-            var markers = new RectTransform[world.Count];
-            for (var i = 0; i < world.Count; i++)
-            {
-                var ring = HuntUiKit.Image(_radarLayer, "Ping", HuntUiSprites.Ring, violet);
-                HuntUiKit.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(150f, 150f));
-                var dot = HuntUiKit.Image(ring.transform, "Dot", HuntUiSprites.Circle, HuntUiTheme.WithAlpha(violet, 0.35f));
-                HuntUiKit.Stretch(dot.rectTransform, 40f);
-                var pulse = ring.gameObject.AddComponent<HuntIdlePulse>();
-                pulse.amount = 0.18f;
-                pulse.speed = 7f;
-                markers[i] = ring.rectTransform;
-            }
-
-            var end = Time.unscaledTime + seconds;
-            var canvas = GetComponent<Canvas>();
-            while (Time.unscaledTime < end && camera != null)
-            {
-                for (var i = 0; i < markers.Length; i++)
-                {
-                    if (markers[i] == null)
-                        continue;
-                    var screen = camera.WorldToScreenPoint(world[i]);
-                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_radarLayer, screen, null, out var local);
-                    markers[i].anchoredPosition = local;
-                    markers[i].gameObject.SetActive(screen.z > 0f);
-                }
-
-                yield return null;
-            }
-
-            ClearRadar();
+            foreach (var zone in _zones.Values)
+                if (zone.Rect != null)
+                    Destroy(zone.Rect.gameObject);
+            _zones.Clear();
         }
 
         /// <summary>Find tray pop: target icons bounce in when a wave is shown.</summary>

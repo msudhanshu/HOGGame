@@ -58,6 +58,9 @@ namespace Game.Unity
 
         public void CaptureBaseScale()
         {
+            // While aimed the transform is enlarged; capturing then would make the enlargement permanent.
+            if (_active)
+                return;
             _baseScale = transform.localScale;
         }
     }

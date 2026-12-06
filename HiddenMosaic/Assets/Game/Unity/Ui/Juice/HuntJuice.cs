@@ -163,7 +163,9 @@ namespace Game.Unity
     /// <summary>Damped camera shake that restores the exact camera position.</summary>
     public sealed class HuntCameraShake : MonoBehaviour
     {
-        Vector3 _base;
+        // Relative: removes last frame's offset and adds the new one, so it composes with a panning camera
+        // (HuntBoardCamera also moves relatively) instead of snapping back to a stored base.
+        Vector3 _applied;
         float _amp;
         float _left;
         float _duration;
@@ -175,11 +177,17 @@ namespace Game.Unity
             var shake = camera.GetComponent<HuntCameraShake>();
             if (shake == null)
                 shake = camera.gameObject.AddComponent<HuntCameraShake>();
-            if (shake._left <= 0f)
-                shake._base = camera.transform.localPosition;
             shake._amp = Mathf.Max(shake._amp * (shake._left / Mathf.Max(0.01f, shake._duration)), amplitude);
             shake._duration = duration;
             shake._left = duration;
+        }
+
+        /// <summary>Forget the current offset without moving (the camera was just re-placed absolutely).</summary>
+        public void Stop()
+        {
+            _applied = Vector3.zero;
+            _left = 0f;
+            _amp = 0f;
         }
 
         void LateUpdate()
@@ -189,7 +197,8 @@ namespace Game.Unity
             _left -= Time.unscaledDeltaTime;
             if (_left <= 0f)
             {
-                transform.localPosition = _base;
+                transform.localPosition -= _applied;
+                _applied = Vector3.zero;
                 _amp = 0f;
                 return;
             }
@@ -199,7 +208,8 @@ namespace Game.Unity
                 (Mathf.PerlinNoise(Time.unscaledTime * 40f, 0f) - 0.5f) * 2f,
                 (Mathf.PerlinNoise(0f, Time.unscaledTime * 40f) - 0.5f) * 2f,
                 0f) * (_amp * k);
-            transform.localPosition = _base + off;
+            transform.localPosition += off - _applied;
+            _applied = off;
         }
     }
 

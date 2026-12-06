@@ -18,12 +18,14 @@ MonoBehaviour:
     who is really waiting for the train.
   day: {fileID: 2800000, guid: 7901b5341e37d42e69c85802ba55a545, type: 3}
   night: {fileID: 2800000, guid: fbf4a4b9cee3e410b8af9651b32bc197, type: 3}
-  objects: {fileID: 0}
+  objects: {fileID: 4900000, guid: 7ceddfffd0d3a4a59a8358f952457a62, type: 3}
   background: {r: 0.0392, g: 0.0471, b: 0.0627, a: 1}
   thumbnail: {fileID: 0}
-  scanner: Target
+  scanner: Sniper
   lensRadius: 0.1
   timeLimitSeconds: 75
   toughness: 4
   targetsPerWave: 4
   waves: 2
+  boardFit: 3
+  boardZoom: 0

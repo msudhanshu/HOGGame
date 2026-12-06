@@ -23,6 +23,8 @@ namespace Game.Unity.Circuit
     {
         public string id = "circuit_1";
         public string title = "Repair Bench 1";
+        [Tooltip("1-5 campaign difficulty band (coins, map ring colour).")]
+        [Range(1, 5)] public int toughness = 1;
         public CircuitGenParams generator = new CircuitGenParams();
         [Range(0.05f, 0.3f)] public float glassRadius = 0.13f;
         [Range(1f, 14f)] public float zoom = 4f;
@@ -58,6 +60,7 @@ namespace Game.Unity.Circuit
             {
                 id = "circuit_" + (index + 1),
                 title = "Repair Bench " + (index + 1),
+                toughness = Mathf.Clamp(1 + index * 4 / 5, 1, 5),
                 generator = CircuitLevelPresets.Get(index, 1000 + index * 37),
                 glassRadius = Mathf.Lerp(0.15f, 0.12f, index / 5f),
                 zoom = Mathf.Lerp(3f, 6.5f, index / 5f),

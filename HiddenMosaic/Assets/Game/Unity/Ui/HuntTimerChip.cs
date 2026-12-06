@@ -15,6 +15,22 @@ namespace Game.Unity
         Image _edge;
         Image _fill;
         Outline _glow;
+        bool _frozen;
+        static readonly Color Ice = new Color(0.62f, 0.9f, 1f);
+
+        /// <summary>Time Freeze: icy tint + snowflake icon; the digits hold.</summary>
+        public void SetFrozen(bool frozen)
+        {
+            if (_frozen == frozen)
+                return;
+            _frozen = frozen;
+            _icon.sprite = frozen ? HuntUiSprites.GlyphSnowflake : HuntUiSprites.GlyphClock;
+            _icon.color = frozen ? Ice : HuntUiTheme.Current.glow;
+            _edge.color = HuntUiTheme.WithAlpha(frozen ? Ice : HuntUiTheme.Current.glow, 0.9f);
+            _fill.color = frozen ? Ice : HuntUiTheme.Current.glow;
+            if (frozen)
+                HuntTweener.Punch(transform, 0.12f, 0.35f);
+        }
 
         public static HuntTimerChip Build(RectTransform parent)
         {
@@ -59,10 +75,10 @@ namespace Game.Unity
             var theme = HuntUiTheme.Current;
             var whole = Mathf.CeilToInt(Mathf.Max(0f, seconds));
             _text.text = (whole / 60).ToString("00") + ":" + (whole % 60).ToString("00");
-            var tint = urgent ? theme.danger : theme.glow;
+            var tint = _frozen ? Ice : urgent ? theme.danger : theme.glow;
             _icon.color = tint;
             _edge.color = HuntUiTheme.WithAlpha(tint, 0.9f);
-            _text.color = urgent ? new Color(1f, 0.85f, 0.9f) : Color.white;
+            _text.color = _frozen ? Color.white : urgent ? new Color(1f, 0.85f, 0.9f) : Color.white;
             if (fraction >= 0f)
             {
                 _fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);

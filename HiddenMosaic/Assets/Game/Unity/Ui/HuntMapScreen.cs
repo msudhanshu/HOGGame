@@ -18,6 +18,7 @@ namespace Game.Unity
         const float BottomPad = 140f;
         /// <summary>Extra room above and below a Photo Hunt node (its title tag hangs below it).</summary>
         const float HogGap = 60f;
+        const float ModeGap = 40f;
         const float Amplitude = 250f;
 
         // Era names + subtitles (placeholders - swap freely). Index = chapter, wraps around.
@@ -71,6 +72,7 @@ namespace Game.Unity
             _onPick = onPick;
             var theme = HuntUiTheme.Current;
 
+            HuntUiKit.TimeBackdrop(panel);
             var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(ScrollRect));
             scrollGo.transform.SetParent(panel, false);
             var scrollRt = HuntUiKit.Stretch((RectTransform)scrollGo.transform);
@@ -87,6 +89,11 @@ namespace Game.Unity
             scroll.content = _content;
             scroll.horizontal = false;
             scroll.scrollSensitivity = 40f;
+            // Tight rubber-band: a small overshoot past the first/last node, quick settle, short glide.
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.elasticity = 0.05f;
+            scroll.inertia = true;
+            scroll.decelerationRate = 0.05f;
 
             var top = HuntUiKit.Rect("TopBar", panel);
             top.anchorMin = new Vector2(0f, 1f);
@@ -276,10 +283,14 @@ namespace Game.Unity
             for (var i = 0; i < nodes.Count; i++)
             {
                 var node = nodes[i];
-                if (node.Kind == HuntNodeKind.ImageHog)
+                if (node.Kind == HuntNodeKind.ImageHog && i > 0)
                     y += HogGap;
+                if (node.IsMode)
+                    y += ModeGap;
                 nodeRise[i] = y + NodeStep * 0.5f;
                 y += NodeStep + (node.Kind == HuntNodeKind.ImageHog ? HogGap : 0f);
+                if (node.IsMode && i + 1 < nodes.Count)
+                    y += ModeGap;
             }
 
             var height = y + TopPad - 120f;
@@ -403,7 +414,7 @@ namespace Game.Unity
             {
                 var tag = HuntUiKit.Rounded(root, "Tag", theme.danger, 28f);
                 HuntUiKit.Place(tag.rectTransform, new Vector2(0.5f, 0f), new Vector2(340f, 92f), new Vector2(0f, -30f));
-                var kind = HuntUiKit.Label(tag.transform, "PHOTO HUNT", 24, HuntUiTheme.WithAlpha(Color.white, 0.85f));
+                var kind = HuntUiKit.Label(tag.transform, HuntFlow.KindTag(node), 24, HuntUiTheme.WithAlpha(Color.white, 0.85f));
                 kind.rectTransform.anchorMin = new Vector2(0f, 0.55f);
                 var name = HuntUiKit.Label(tag.transform, PhotoHuntTitle(node), 32, Color.white, TextAnchor.MiddleCenter, true);
                 name.rectTransform.anchorMax = new Vector2(1f, 0.62f);
@@ -420,6 +431,16 @@ namespace Game.Unity
                 var row = HuntUiKit.Stars(root, stars, 54f, 2f, arc: true);
                 var rowRt = (RectTransform)row[0].transform.parent;
                 HuntUiKit.Place(rowRt, new Vector2(0.5f, 0f), rowRt.sizeDelta, new Vector2(0f, -18f));
+            }
+
+            if (node.IsMode)
+            {
+                // Small mode badge under the node (below the star arc once cleared).
+                var tint = node.Kind == HuntNodeKind.Circuit ? theme.success : theme.accent;
+                var tag = HuntUiKit.Rounded(root, "ModeTag", unlocked ? tint : theme.locked, 22f);
+                HuntUiKit.Place(tag.rectTransform, new Vector2(0.5f, 0f), new Vector2(190f, 50f),
+                    new Vector2(0f, cleared ? -78f : -34f));
+                HuntUiKit.Label(tag.transform, HuntFlow.KindTag(node), 26, Color.white, TextAnchor.MiddleCenter, true);
             }
 
             if (isCurrent)
@@ -494,6 +515,10 @@ namespace Game.Unity
             if (Previews.TryGetValue(stem, out var cached))
                 return cached;
             var tex = Resources.Load<Texture2D>(HuntContentResources.TextKey(HuntCatalogLoader.SilhouetteFolder, stem + ".png"));
+            // Density variants (horse_d2.json) share the base silhouette's preview.
+            var cut = stem.LastIndexOf("_d", System.StringComparison.Ordinal);
+            if (tex == null && cut > 0)
+                tex = Resources.Load<Texture2D>(HuntContentResources.TextKey(HuntCatalogLoader.SilhouetteFolder, stem.Substring(0, cut) + ".png"));
             var sprite = tex != null ? Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f)) : null;
             Previews[stem] = sprite;
             return sprite;

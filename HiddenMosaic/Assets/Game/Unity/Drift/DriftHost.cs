@@ -72,8 +72,20 @@ namespace Game.Unity
         int _lastTickSecond = -1;
         Vector3 _lensCenter;
         float _lensRadius = 1f;
+        /// <summary>Roadmap node this level was launched for; null = lab mode.</summary>
+        HuntNode _node;
+        int _continues;
+        bool _adContinueUsed;
 
         bool Paused => HuntPopups.AnyOpen;
+
+        // ------------------------------------------------------------------ test hooks
+        /// <summary>Roadmap node this level was launched for (null in lab mode).</summary>
+        public HuntNode CampaignNode => _node;
+        public DriftLevel Level => _level;
+        public bool Running => _running;
+        /// <summary>Ends the level as a win (smoke tests / debug).</summary>
+        public void DebugWin() => Won(Time.time - _levelStartTime);
 
         void Start()
         {
@@ -97,6 +109,15 @@ namespace Game.Unity
                 hud.MenuRequested.AddListener(ExitToHome);
                 hud.HomeRequested.AddListener(ExitToHome);
                 hud.BackRequested.AddListener(ExitToHome);
+            }
+
+            HuntWallet.EnsureStarterGrant();
+            _node = HuntModeCampaign.NodeFor(HuntNodeKind.Drift);
+            if (_node != null)
+            {
+                if (HuntRoadmapService.DriftLevels != null)
+                    levelSet = HuntRoadmapService.DriftLevels;
+                levelIndex = _node.ModeIndex;
             }
 
             LoadLevel(levelIndex);
@@ -294,10 +315,18 @@ namespace Game.Unity
                 hud.ShowLevelComplete();
             }
 
+            var stars = _continues > 0 ? 1 : HuntEconomyRules.StarsFor(_clock.RemainingFraction, 0, HuntWallet.Tuning);
+            if (_node != null)
+            {
+                var payload = HuntModeCampaign.Win(_node, stars, _clock.Remaining, "All Locked Down!", ExitToHome);
+                HuntTweener.Delay(this, 0.9f, () => HuntPopups.Win(payload));
+                return;
+            }
+
             HuntTweener.Delay(this, 0.9f, () => HuntPopups.Win(new HuntWinPayload
             {
                 Title = "All Locked Down!",
-                Stars = HuntEconomyRules.StarsFor(_clock.RemainingFraction, 0, HuntWallet.Tuning),
+                Stars = stars,
                 Coins = 0,
                 CanDouble = false,
                 RequestDouble = done => done(0),
@@ -337,27 +366,45 @@ namespace Game.Unity
                 _director.Current.TargetCount, _wrongPicks);
             if (hud != null)
                 hud.ShowTimedOut();
-            HuntTweener.Delay(this, 0.6f, () => HuntPopups.Fail(new HuntFailPayload
+            HuntTweener.Delay(this, 0.6f, ShowFail);
+        }
+
+        void ShowFail()
+        {
+            var found = FoundCount();
+            if (_node != null)
+            {
+                HuntPopups.Fail(HuntModeCampaign.Fail(found, _director.Current.TargetCount, _continues, _adContinueUsed,
+                    (seconds, ad) =>
+                    {
+                        _adContinueUsed |= ad;
+                        _continues++;
+                        Continue(seconds);
+                    }, ShowFail, Restart, ExitToHome));
+                return;
+            }
+
+            HuntPopups.Fail(new HuntFailPayload
             {
                 Found = found,
                 Total = _director.Current.TargetCount,
                 ContinueCost = 0,
                 ContinueSeconds = 30f,
-                OnContinueCoins = Continue,
+                OnContinueCoins = () => Continue(30f),
                 OnRetry = Restart,
                 OnHome = ExitToHome
-            }));
+            });
         }
 
-        /// <summary>Lab build: continues are free.</summary>
-        void Continue()
+        /// <summary>Lab build: continues are free. Campaign: paid / ad via HuntModeCampaign.Fail.</summary>
+        void Continue(float seconds)
         {
-            _clock.AddTime(30f);
+            _clock.AddTime(seconds);
             _running = true;
             _lastTickSecond = -1;
             if (hud != null)
             {
-                hud.Refresh("+30s!");
+                hud.Refresh("+" + Mathf.RoundToInt(seconds) + "s!");
                 hud.RefreshTimer(_clock.Remaining, false, _clock.RemainingFraction);
             }
         }
@@ -376,6 +423,12 @@ namespace Game.Unity
 
         void NextLevel()
         {
+            if (_node != null)
+            {
+                HuntModeCampaign.GoTo(HuntRoadmapService.Next(_node));
+                return;
+            }
+
             LoadLevel(levelIndex + 1);
         }
 
@@ -394,6 +447,7 @@ namespace Game.Unity
             _attempt++;
             _wrongPicks = 0;
             _combo = 0;
+            _continues = 0;
             _lastTickSecond = -1;
             _accumulator = 0f;
 
@@ -409,7 +463,7 @@ namespace Game.Unity
             var root = transform.Find(MosaicAssembler.RootName);
             glass.SetRevealMode(false);
             glass.SetScanner(NixinScanners.Get(string.IsNullOrEmpty(def.Scanner) ? NixinScanners.Magnifier : def.Scanner));
-            MosaicSaturationDriver.SetBaseSaturation(def.BaseSaturation);
+            MosaicSaturationDriver.SetBaseSaturation(def.EffectiveBaseSaturation);
             glass.SetGlassFogMode(def.GlassFog);
             glass.ApplyRules(def.MemoryFade, def.GlassRadius, def.Zoom);
             if (root != null && cam != null)
@@ -470,8 +524,16 @@ namespace Game.Unity
                 campaign != null ? campaign.Toughness : 2,
                 scanner: campaign != null ? campaign.Scanner : null,
                 baseSaturation: level.baseSaturation,
+                greyUntilLens: level.greyUntilLens,
+                extraAtlas: level.extraAtlas,
                 iconScale: level.iconScale);
         }
+
+        /// <summary>
+        /// Targets must not stand out: the sprinkler's size boost is cancelled so a target draws the same
+        /// size as the decoy icons around it (decoySize), instead of ~2x its slot.
+        /// </summary>
+        float TargetMatchScale() => Mathf.Clamp(_level.decoySize / MosaicHuntSprinkler.HuntSizeBoost, 0.25f, 1.5f);
 
         bool BuildBoard(HuntLevelDef def, out List<string> names)
         {
@@ -483,10 +545,10 @@ namespace Game.Unity
             }
 
             var original = MosaicLevelCodec.Parse(json);
-            _catalog = LoadCatalog(original);
+            _catalog = LoadCatalog(original, def);
             var seed = MosaicHuntSprinkler.SeedFor(original.LevelId + ":drift", _attempt);
             var sprinkled = MosaicHuntSprinklerUnity.Apply(original, _catalog, def.WaveSize * def.WaveCount, seed,
-                huntSizeScale: def.HuntSizeScale);
+                huntSizeScale: TargetMatchScale());
 
             // The sprinkler culls fillers under each hunt icon; here every original filler stays so the
             // silhouette is fully packed and the icons have to shove their way through.
@@ -516,6 +578,7 @@ namespace Game.Unity
 
             var level = MosaicDecoyFillUnity.Apply(original.WithItems(items), _catalog, _level.decoyPercent,
                 _level.decoyTintKeep, _level.decoySize, seed * 31 + 7);
+            level = MosaicDecoyFillUnity.Thin(level, _catalog, _level.maxOverlap, def.IconScale);
             var root = MosaicAssembler.Assemble(level, _catalog, transform);
             if (Mathf.Abs(def.IconScale - 1f) > 0.001f)
             {
@@ -693,11 +756,14 @@ namespace Game.Unity
             return _uiHits.Count > 0;
         }
 
-        static IMosaicStampCatalog LoadCatalog(MosaicLevel level)
+        static IMosaicStampCatalog LoadCatalog(MosaicLevel level, HuntLevelDef def)
         {
-            if (string.IsNullOrEmpty(level.Atlas))
+            var atlas = level.Atlas;
+            if (def != null && !string.IsNullOrEmpty(def.ExtraAtlas))
+                atlas = string.IsNullOrEmpty(atlas) ? def.ExtraAtlas : atlas + "," + def.ExtraAtlas;
+            if (string.IsNullOrEmpty(atlas))
                 return new PrimitiveMosaicStampCatalog();
-            var parts = level.Atlas.Split(',');
+            var parts = atlas.Split(',');
             var keys = new List<string>(parts.Length);
             for (var i = 0; i < parts.Length; i++)
             {

@@ -76,6 +76,7 @@ namespace Game.Unity
         public static void Win(HuntWinPayload p) => Open<HuntWinPopup, HuntWinPayload>(p);
         public static void Fail(HuntFailPayload p) => Open<HuntFailPopup, HuntFailPayload>(p);
         public static void Jam(HuntJamPayload p) => Open<HuntJamPopup, HuntJamPayload>(p);
+        public static void PowerupUnlocked(HuntPowerupUnlockPayload p) => Open<HuntPowerupUnlockPopup, HuntPowerupUnlockPayload>(p);
         public static void Pause(HuntPausePayload p) => Open<HuntPausePopup, HuntPausePayload>(p);
         public static void Daily(string from = "home") => Open<HuntDailyPopup, string>(from);
         public static void Chapter(HuntChapterPayload p) => Open<HuntChapterPopup, HuntChapterPayload>(p);

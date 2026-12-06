@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 using Game.Core;
 using UnityEditor;
@@ -8,45 +7,27 @@ using UnityEngine;
 
 namespace Game.Unity.Editor
 {
-    /// <summary>Content pipeline helpers for catalog.json: stable sort by toughness and validation.
-    /// Both re-import the JSON into HuntCatalog.asset so the runtime sees the same order.</summary>
+    /// <summary>Content pipeline check for catalog.json + the chapter plan: re-imports the JSON into
+    /// HuntCatalog.asset, then validates files, ramp and plan and prints the full roadmap.
+    /// The campaign order comes from chapters[] (no toughness sort any more).</summary>
     public static class HuntCatalogTools
     {
         static string JsonPath => Path.Combine(HuntCatalogLoader.SilhouetteDirectoryEditor, "catalog.json");
 
-        [MenuItem("Nixin Studio/Hidden Mosaic/Sort Catalog by Toughness")]
-        public static void SortByToughness()
+        [MenuItem("Nixin Studio/Hidden Mosaic/Validate Catalog")]
+        public static void ImportAndValidate()
         {
-            if (!File.Exists(JsonPath))
-            {
-                Debug.LogError("[HuntCatalogTools] catalog.json not found at " + JsonPath);
-                return;
-            }
-
-            var json = File.ReadAllText(JsonPath);
-            var data = JsonUtility.FromJson<HuntCatalogLoader.CatalogJson>(json);
-            if (data?.levels == null)
-            {
-                Debug.LogError("[HuntCatalogTools] catalog.json has no levels[].");
-                return;
-            }
-
-            // OrderBy is stable: hand order inside a toughness band is preserved.
-            data.levels = data.levels.Where(l => l != null).OrderBy(l => Mathf.Clamp(l.toughness, 1, 5)).ToArray();
-            File.WriteAllText(JsonPath, JsonUtility.ToJson(data, true));
-            AssetDatabase.Refresh();
             HuntCatalogMenu.ImportCatalogJsonIntoAsset();
-            Debug.Log("[HuntCatalogTools] Sorted " + data.levels.Length + " levels by toughness.");
             Validate();
         }
 
-        [MenuItem("Nixin Studio/Hidden Mosaic/Validate Catalog")]
-        public static void Validate()
+        /// <summary>Returns the error count (warnings are logged only).</summary>
+        public static int Validate()
         {
             if (!File.Exists(JsonPath))
             {
                 Debug.LogError("[HuntCatalogTools] catalog.json not found at " + JsonPath);
-                return;
+                return 1;
             }
 
             var json = File.ReadAllText(JsonPath);
@@ -56,6 +37,7 @@ namespace Game.Unity.Editor
             var dir = HuntCatalogLoader.SilhouetteDirectoryEditor;
             var defs = new List<HuntLevelDef>();
             var lastToughness = 0;
+            var lastDecoy = -1f;
             for (var i = 0; data?.levels != null && i < data.levels.Length; i++)
             {
                 var row = data.levels[i];
@@ -73,7 +55,7 @@ namespace Game.Unity.Editor
                 }
 
                 var png = Path.GetFileNameWithoutExtension(row.file) + ".png";
-                if (!File.Exists(Path.Combine(dir, png)))
+                if (!File.Exists(Path.Combine(dir, png)) && !File.Exists(Path.Combine(dir, BaseName(row.file) + ".png")))
                 {
                     Debug.LogWarning("[HuntCatalogTools] levels[" + i + "] has no preview " + png);
                     warnings++;
@@ -87,11 +69,18 @@ namespace Game.Unity.Editor
 
                 if (row.toughness < lastToughness)
                 {
-                    Debug.LogWarning("[HuntCatalogTools] levels[" + i + "] (" + row.file + ") is easier than the level before it.");
+                    Debug.LogWarning("[HuntCatalogTools] levels[" + i + "] (" + row.file + ") toughness drops versus the level before it.");
+                    warnings++;
+                }
+
+                if (row.decoy_percent + 0.01f < lastDecoy)
+                {
+                    Debug.LogWarning("[HuntCatalogTools] levels[" + i + "] (" + row.file + ") has fewer decoys than the level before it.");
                     warnings++;
                 }
 
                 lastToughness = row.toughness;
+                lastDecoy = row.decoy_percent;
                 defs.Add(HuntSilhouetteEntry.FromJson(row).ToDef());
             }
 
@@ -109,22 +98,89 @@ namespace Game.Unity.Editor
             if (defs.Count == 0)
             {
                 Debug.LogError("[HuntCatalogTools] no valid levels.");
-                return;
+                return errors + 1;
             }
 
-            var nodes = HuntRoadmap.Build(new HuntCatalog(defs, hogs));
+            var asset = AssetDatabase.LoadAssetAtPath<HuntCatalogAsset>(HuntCatalogMenu.AssetPath);
+            var circuits = asset != null ? asset.CircuitRefs() : new List<HuntModeLevelRef>();
+            var drifts = asset != null ? asset.DriftRefs() : new List<HuntModeLevelRef>();
+            var plan = HuntCatalogLoader.PlanFromRows(data.chapters);
+            var catalog = new HuntCatalog(defs, hogs, plan);
+            if (plan.IsEmpty)
+            {
+                Debug.LogWarning("[HuntCatalogTools] no chapters[] authored: legacy 5-mosaics-then-photo layout.");
+                warnings++;
+            }
+            else
+            {
+                foreach (var problem in plan.Validate(catalog, circuits.Count, drifts.Count, ObjectCount))
+                {
+                    Debug.LogError("[HuntCatalogTools] " + problem);
+                    errors++;
+                }
+
+                if (plan.Total(HuntNodeKind.Mosaic) < defs.Count)
+                {
+                    Debug.LogWarning("[HuntCatalogTools] " + (defs.Count - plan.Total(HuntNodeKind.Mosaic))
+                                     + " mosaic row(s) are not used by any chapter.");
+                    warnings++;
+                }
+            }
+
+            var nodes = HuntRoadmap.Build(catalog, circuits, drifts);
             var sb = new StringBuilder("[HuntCatalogTools] Roadmap (" + nodes.Count + " nodes):\n");
+            var chapter = -1;
             foreach (var n in nodes)
             {
-                sb.Append("  ch").Append(n.Chapter + 1).Append("  #").Append(n.Number).Append("  ");
-                sb.Append(n.Kind == HuntNodeKind.Mosaic
-                    ? defs[n.CatalogIndex].Title + "  (toughness " + defs[n.CatalogIndex].Toughness + ")"
-                    : "PHOTO HUNT " + n.ImageHog.Id + (n.IsPlaceholder ? "  [placeholder]" : "  scene=" + n.ImageHog.Scene));
+                if (n.Chapter != chapter)
+                {
+                    chapter = n.Chapter;
+                    var ch = chapter < plan.Chapters.Count ? plan.Chapters[chapter] : null;
+                    sb.Append("— Chapter ").Append(chapter + 1);
+                    if (ch != null)
+                        sb.Append("  image=").Append(ch.ImageId).Append("  [").Append(HuntChapterDef.FormatSlots(ch.Slots)).Append("]  ")
+                            .Append(ch.Slots.Count).Append(" levels");
+                    sb.Append('\n');
+                }
+
+                sb.Append("  #").Append(n.Number).Append("  ");
+                switch (n.Kind)
+                {
+                    case HuntNodeKind.Mosaic:
+                        var d = defs[n.CatalogIndex];
+                        sb.Append(d.Title).Append("  (").Append(d.FileName).Append(", t").Append(d.Toughness)
+                            .Append(", decoy ").Append(Mathf.RoundToInt(d.DecoyPercent)).Append("%)");
+                        break;
+                    case HuntNodeKind.ImageHog:
+                        sb.Append("PHOTO HUNT ").Append(n.ImageHog.Id).Append(" visit ").Append(n.Visit).Append('/').Append(n.VisitCount)
+                            .Append(n.IsPlaceholder ? "  [placeholder]" : "");
+                        break;
+                    default:
+                        sb.Append(n.Kind.ToString().ToUpperInvariant()).Append(' ').Append(n.ModeLevel.Title)
+                            .Append("  (t").Append(n.ModeLevel.Toughness).Append(')');
+                        break;
+                }
+
                 sb.Append('\n');
             }
 
             Debug.Log(sb.ToString());
             Debug.Log("[HuntCatalogTools] Validate: " + errors + " error(s), " + warnings + " warning(s).");
+            return errors;
+        }
+
+        /// <summary>horse_d2.json → horse (density variants share the base preview).</summary>
+        static string BaseName(string file)
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            var cut = name.LastIndexOf("_d", System.StringComparison.Ordinal);
+            return cut > 0 ? name.Substring(0, cut) : name;
+        }
+
+        static int ObjectCount(string revealSet)
+        {
+            var set = RevealSetAsset.Load(revealSet);
+            return set == null ? -1 : set.ToSetDef().Objects.Count;
         }
     }
 }

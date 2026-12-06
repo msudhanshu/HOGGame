@@ -13,15 +13,18 @@ MonoBehaviour:
   m_Name: RevealSet
   m_EditorClassIdentifier: Game.Unity::Game.Unity.RevealSetAsset
   id: forest
-  title: "Whispering Woods"
-  description: "The forest sleeps in darkness. Light the path and find the creatures tucked into every branch and burrow."
+  title: Whispering Woods
+  description: The forest sleeps in darkness. Light the path and find the creatures
+    tucked into every branch and burrow.
   day: {fileID: 2800000, guid: fcd2f0f44c5774c4dae00451e159284d, type: 3}
   night: {fileID: 2800000, guid: e730b83f042834633b3cc57cbebf2307, type: 3}
-  objects: {fileID: 0}
+  objects: {fileID: 4900000, guid: 194fde11ec9924512acdf93e991679c5, type: 3}
   background: {r: 0.0196, g: 0.0275, b: 0.0392, a: 1}
+  thumbnail: {fileID: 0}
   scanner: Flashlight
   lensRadius: 0.12
   timeLimitSeconds: 60
   toughness: 2
   targetsPerWave: 3
   waves: 2
+  boardZoom: 0

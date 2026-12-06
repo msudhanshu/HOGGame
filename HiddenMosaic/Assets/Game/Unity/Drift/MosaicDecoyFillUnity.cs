@@ -53,6 +53,43 @@ namespace Game.Unity
             return level.WithItems(items);
         }
 
+        /// <summary>
+        /// Drops filler tiles that cover a neighbour by more than maxOverlap (share of the smaller radius) so
+        /// targets stay readable. Hunt items are never dropped. iconScale = later uniform scale of every icon.
+        /// </summary>
+        public static MosaicLevel Thin(MosaicLevel level, IMosaicStampCatalog catalog, float maxOverlap, float iconScale = 1f)
+        {
+            if (level == null || catalog == null || maxOverlap <= 0f)
+                return level;
+            var n = level.Items.Count;
+            var xs = new float[n];
+            var ys = new float[n];
+            var rs = new float[n];
+            var protect = new bool[n];
+            for (var i = 0; i < n; i++)
+            {
+                var item = level.Items[i];
+                xs[i] = item.X;
+                ys[i] = item.Y;
+                var sprite = MosaicStampNames.IsKnown(item.Name) ? null : catalog.GetStamp(item.Name);
+                var unit = sprite != null
+                    ? Mathf.Max(sprite.rect.width, sprite.rect.height) * 0.5f
+                    : MosaicHuntSprinkler.PrimitiveBaseRadius;
+                rs[i] = unit * item.Scale * iconScale;
+                protect[i] = item.Hunt;
+            }
+
+            var keep = OverlapCull.Keep(xs, ys, rs, protect, maxOverlap);
+            var kept = new List<MosaicItem>(n);
+            for (var i = 0; i < n; i++)
+            {
+                if (keep[i])
+                    kept.Add(level.Items[i]);
+            }
+
+            return level.WithItems(kept);
+        }
+
         /// <summary>True for a filler that was swapped to an atlas icon.</summary>
         public static bool IsDecoy(MosaicItemView view) => view != null && !view.Hunt && !MosaicStampNames.IsKnown(view.ItemName);
 

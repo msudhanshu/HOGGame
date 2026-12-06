@@ -13,17 +13,21 @@ MonoBehaviour:
   m_Name: DriftLevels
   m_EditorClassIdentifier: Game.Unity::Game.Unity.DriftLevelSet
   levels:
-  - file: horse
+  - id: drift_horse
+    toughness: 3
+    file: horse
     title: Drifting Horse
     waveSize: 3
     waveCount: 2
     timeLimitSeconds: 150
     huntSizeScale: 1
-    iconScale: 3
+    iconScale: 1.6
     baseSaturation: 0.95
-    decoyPercent: 35
-    decoyTintKeep: 0.3
-    decoySize: 1.1
+    greyUntilLens: 1
+    decoyPercent: 50
+    decoyTintKeep: 0
+    decoySize: 1
+    maxOverlap: 0.2
     overrideGlass: 0
     glassRadius: 0.09
     zoom: 3.8
@@ -37,7 +41,316 @@ MonoBehaviour:
       AcquireDropout: 0.25
       LockLostAfter: 0.2
     motion:
+      TargetSpeed: 0.8
+      TurnRate: 1.6
+      Wander: 0.7
+      EdgeMargin: 1.2
+      CrowdSlowdown: 0.6
+      PushReach: 1.05
+      PushStiffness: 0.5
+      SidewaysBias: 0.75
+      Spring: 16
+      Damping: 6
+      Carry: 0.45
+      RelaxStrength: 0.6
+      MaxOffset: 4
+      Wobble: 22
+      Squeeze: 0.14
+      TargetBank: 9
+  - id: drift_rabbit
+    toughness: 3
+    file: rabbit
+    title: Hopping Rabbit
+    waveSize: 3
+    waveCount: 2
+    timeLimitSeconds: 140
+    huntSizeScale: 1
+    iconScale: 1
+    baseSaturation: 0.95
+    greyUntilLens: 1
+    decoyPercent: 60
+    decoyTintKeep: 0
+    decoySize: 1
+    maxOverlap: 0.2
+    overrideGlass: 0
+    glassRadius: 0.09
+    zoom: 3.8
+    glassFog: 1
+    memoryFade: 6
+    lockOn:
+      LockSeconds: 1
+      AimTolerance: 0.45
+      LockTolerance: 0.6
+      OffTargetAllowance: 0.2
+      AcquireDropout: 0.25
+      LockLostAfter: 0.2
+    motion:
+      TargetSpeed: 0.9
+      TurnRate: 1.6
+      Wander: 0.7
+      EdgeMargin: 1.2
+      CrowdSlowdown: 0.6
+      PushReach: 1.05
+      PushStiffness: 0.5
+      SidewaysBias: 0.75
+      Spring: 16
+      Damping: 6
+      Carry: 0.45
+      RelaxStrength: 0.6
+      MaxOffset: 4
+      Wobble: 22
+      Squeeze: 0.14
+      TargetBank: 9
+  - id: drift_cap
+    toughness: 4
+    file: cap
+    title: Spinning Cap
+    waveSize: 3
+    waveCount: 3
+    timeLimitSeconds: 160
+    huntSizeScale: 1
+    iconScale: 1
+    baseSaturation: 0.95
+    greyUntilLens: 1
+    decoyPercent: 65
+    decoyTintKeep: 0
+    decoySize: 1
+    maxOverlap: 0.2
+    overrideGlass: 0
+    glassRadius: 0.09
+    zoom: 3.8
+    glassFog: 1
+    memoryFade: 6
+    lockOn:
+      LockSeconds: 1
+      AimTolerance: 0.42
+      LockTolerance: 0.6
+      OffTargetAllowance: 0.2
+      AcquireDropout: 0.25
+      LockLostAfter: 0.2
+    motion:
       TargetSpeed: 1
+      TurnRate: 1.6
+      Wander: 0.7
+      EdgeMargin: 1.2
+      CrowdSlowdown: 0.6
+      PushReach: 1.05
+      PushStiffness: 0.5
+      SidewaysBias: 0.75
+      Spring: 16
+      Damping: 6
+      Carry: 0.45
+      RelaxStrength: 0.6
+      MaxOffset: 4
+      Wobble: 22
+      Squeeze: 0.14
+      TargetBank: 9
+  - id: drift_bat
+    toughness: 4
+    file: bat
+    title: Night Flight
+    waveSize: 3
+    waveCount: 3
+    timeLimitSeconds: 150
+    huntSizeScale: 1
+    iconScale: 1
+    baseSaturation: 0.95
+    greyUntilLens: 1
+    decoyPercent: 70
+    decoyTintKeep: 0.1
+    decoySize: 1
+    maxOverlap: 0.2
+    overrideGlass: 0
+    glassRadius: 0.09
+    zoom: 3.8
+    glassFog: 1
+    memoryFade: 6
+    lockOn:
+      LockSeconds: 0.95
+      AimTolerance: 0.42
+      LockTolerance: 0.6
+      OffTargetAllowance: 0.2
+      AcquireDropout: 0.25
+      LockLostAfter: 0.2
+    motion:
+      TargetSpeed: 1.05
+      TurnRate: 1.6
+      Wander: 0.7
+      EdgeMargin: 1.2
+      CrowdSlowdown: 0.6
+      PushReach: 1.05
+      PushStiffness: 0.5
+      SidewaysBias: 0.75
+      Spring: 16
+      Damping: 6
+      Carry: 0.45
+      RelaxStrength: 0.6
+      MaxOffset: 4
+      Wobble: 22
+      Squeeze: 0.14
+      TargetBank: 9
+  - id: drift_camel
+    toughness: 4
+    file: camel
+    title: Desert Caravan
+    waveSize: 4
+    waveCount: 2
+    timeLimitSeconds: 150
+    huntSizeScale: 1
+    iconScale: 1
+    baseSaturation: 0.95
+    greyUntilLens: 1
+    decoyPercent: 75
+    decoyTintKeep: 0.1
+    decoySize: 1
+    maxOverlap: 0.2
+    overrideGlass: 0
+    glassRadius: 0.09
+    zoom: 3.8
+    glassFog: 1
+    memoryFade: 6
+    lockOn:
+      LockSeconds: 0.9
+      AimTolerance: 0.4
+      LockTolerance: 0.6
+      OffTargetAllowance: 0.2
+      AcquireDropout: 0.25
+      LockLostAfter: 0.2
+    motion:
+      TargetSpeed: 1.1
+      TurnRate: 1.6
+      Wander: 0.7
+      EdgeMargin: 1.2
+      CrowdSlowdown: 0.6
+      PushReach: 1.05
+      PushStiffness: 0.5
+      SidewaysBias: 0.75
+      Spring: 16
+      Damping: 6
+      Carry: 0.45
+      RelaxStrength: 0.6
+      MaxOffset: 4
+      Wobble: 22
+      Squeeze: 0.14
+      TargetBank: 9
+  - id: drift_elephant
+    toughness: 5
+    file: elephant
+    title: Elephant Parade
+    waveSize: 4
+    waveCount: 3
+    timeLimitSeconds: 180
+    huntSizeScale: 1
+    iconScale: 1
+    baseSaturation: 0.95
+    greyUntilLens: 1
+    decoyPercent: 80
+    decoyTintKeep: 0.2
+    decoySize: 1
+    maxOverlap: 0.2
+    overrideGlass: 0
+    glassRadius: 0.09
+    zoom: 3.8
+    glassFog: 1
+    memoryFade: 6
+    lockOn:
+      LockSeconds: 0.9
+      AimTolerance: 0.4
+      LockTolerance: 0.6
+      OffTargetAllowance: 0.2
+      AcquireDropout: 0.25
+      LockLostAfter: 0.2
+    motion:
+      TargetSpeed: 1.15
+      TurnRate: 1.6
+      Wander: 0.7
+      EdgeMargin: 1.2
+      CrowdSlowdown: 0.6
+      PushReach: 1.05
+      PushStiffness: 0.5
+      SidewaysBias: 0.75
+      Spring: 16
+      Damping: 6
+      Carry: 0.45
+      RelaxStrength: 0.6
+      MaxOffset: 4
+      Wobble: 22
+      Squeeze: 0.14
+      TargetBank: 9
+  - id: drift_watch
+    toughness: 5
+    file: watch
+    title: Clockwork Rush
+    waveSize: 4
+    waveCount: 3
+    timeLimitSeconds: 170
+    huntSizeScale: 1
+    iconScale: 1
+    baseSaturation: 0.95
+    greyUntilLens: 1
+    decoyPercent: 90
+    decoyTintKeep: 0.25
+    decoySize: 1
+    maxOverlap: 0.2
+    overrideGlass: 0
+    glassRadius: 0.09
+    zoom: 3.8
+    glassFog: 1
+    memoryFade: 6
+    lockOn:
+      LockSeconds: 0.85
+      AimTolerance: 0.38
+      LockTolerance: 0.6
+      OffTargetAllowance: 0.2
+      AcquireDropout: 0.25
+      LockLostAfter: 0.2
+    motion:
+      TargetSpeed: 1.2
+      TurnRate: 1.6
+      Wander: 0.7
+      EdgeMargin: 1.2
+      CrowdSlowdown: 0.6
+      PushReach: 1.05
+      PushStiffness: 0.5
+      SidewaysBias: 0.75
+      Spring: 16
+      Damping: 6
+      Carry: 0.45
+      RelaxStrength: 0.6
+      MaxOffset: 4
+      Wobble: 22
+      Squeeze: 0.14
+      TargetBank: 9
+  - id: drift_stampede
+    toughness: 5
+    file: horse
+    title: Stampede
+    waveSize: 4
+    waveCount: 3
+    timeLimitSeconds: 160
+    huntSizeScale: 1
+    iconScale: 1.6
+    baseSaturation: 0.95
+    greyUntilLens: 1
+    extraAtlas: ducks.atlas.json
+    decoyPercent: 100
+    decoyTintKeep: 0.3
+    decoySize: 1
+    maxOverlap: 0.2
+    overrideGlass: 0
+    glassRadius: 0.09
+    zoom: 3.8
+    glassFog: 1
+    memoryFade: 6
+    lockOn:
+      LockSeconds: 0.8
+      AimTolerance: 0.36
+      LockTolerance: 0.6
+      OffTargetAllowance: 0.2
+      AcquireDropout: 0.25
+      LockLostAfter: 0.2
+    motion:
+      TargetSpeed: 1.3
       TurnRate: 1.6
       Wander: 0.7
       EdgeMargin: 1.2

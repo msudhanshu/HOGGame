@@ -21,6 +21,7 @@ namespace Game.Unity
         Image _bannerBg;
         Image _bannerEdge;
         Text _bannerText;
+        string _highlight;
 
         public static HuntTargetStrip Build(RectTransform parent)
         {
@@ -94,6 +95,33 @@ namespace Game.Unity
                 Chip(remaining[i], stamps, chip, false, i == 0);
         }
 
+        /// <summary>Spotlight: glows the chip of <paramref name="name"/> (null clears). Survives rebuilds.</summary>
+        public void Highlight(string name)
+        {
+            _highlight = name;
+            for (var i = 0; i < _row.childCount; i++)
+            {
+                var child = _row.GetChild(i);
+                var glow = child.Find("SpotGlow");
+                var on = name != null && child.name == "Chip_" + name;
+                if (glow != null)
+                    glow.gameObject.SetActive(on);
+                else if (on)
+                    AddSpotGlow((RectTransform)child);
+            }
+        }
+
+        static void AddSpotGlow(RectTransform chip)
+        {
+            var color = HuntUiTheme.Current.accent;
+            var glow = HuntUiKit.Image(chip, "SpotGlow", HuntUiSprites.Radial, HuntUiTheme.WithAlpha(color, 0.55f));
+            HuntUiKit.Stretch(glow.rectTransform, -26f);
+            glow.transform.SetAsFirstSibling();
+            var cross = HuntUiKit.Image(glow.transform, "Cross", HuntUiSprites.GlyphCrosshair, color);
+            HuntUiKit.Place(cross.rectTransform, new Vector2(0f, 1f), new Vector2(44f, 44f), new Vector2(40f, -40f));
+            glow.gameObject.AddComponent<HuntIdlePulse>().amount = 0.08f;
+        }
+
         void Chip(string name, IMosaicStampCatalog stamps, float size, bool done, bool current)
         {
             var theme = HuntUiTheme.Current;
@@ -126,6 +154,9 @@ namespace Game.Unity
             {
                 root.gameObject.AddComponent<HuntIdlePulse>().amount = 0.035f;
             }
+
+            if (!done && _highlight != null && name == _highlight)
+                AddSpotGlow(root);
         }
 
         public void ShowBanner(string text, Color color)

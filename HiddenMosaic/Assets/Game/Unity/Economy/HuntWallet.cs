@@ -9,7 +9,6 @@ namespace Game.Unity
     public static class HuntWallet
     {
         const string StarterKey = "hunt.eco.starter";
-        const string HintKitKey = "hunt.eco.hintkit";
 
         public static int Coins => GameServices.Wallet.Get(HuntCurrencies.Coins);
         public static int Hints => GameServices.Wallet.Get(HuntCurrencies.Hints);
@@ -37,21 +36,7 @@ namespace Game.Unity
                 PlayerPrefs.Save();
             }
 
-            EnsureHintKitGrant();
-        }
-
-        /// <summary>Once per install (new players and upgraders alike): a taste of Peek / Radar / +time.
-        /// Lock-on already lives in the original "hints" balance.</summary>
-        static void EnsureHintKitGrant()
-        {
-            if (PlayerPrefs.GetInt(HintKitKey, 0) == 1)
-                return;
-            var n = Tuning.StarterOtherHints;
-            Earn(HuntCurrencies.HintPeek, n, "starter");
-            Earn(HuntCurrencies.HintRadar, n, "starter");
-            Earn(HuntCurrencies.HintFreeze, n, "starter");
-            PlayerPrefs.SetInt(HintKitKey, 1);
-            PlayerPrefs.Save();
+            HuntHintStock.GrantUnlockGifts();
         }
 
         public static void Earn(string currency, int amount, string source)

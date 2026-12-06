@@ -66,6 +66,7 @@ MonoBehaviour:
   levels:
   - id: circuit_1
     title: Repair Bench 1
+    toughness: 1
     generator:
       Seed: 1000
       Width: 22
@@ -100,6 +101,7 @@ MonoBehaviour:
       glowOther: 1
   - id: circuit_2
     title: Repair Bench 2
+    toughness: 2
     generator:
       Seed: 1037
       Width: 28
@@ -134,6 +136,7 @@ MonoBehaviour:
       glowOther: 1
   - id: circuit_3
     title: Repair Bench 3
+    toughness: 3
     generator:
       Seed: 1074
       Width: 34
@@ -168,6 +171,7 @@ MonoBehaviour:
       glowOther: 1
   - id: circuit_4
     title: Repair Bench 4
+    toughness: 3
     generator:
       Seed: 1111
       Width: 42
@@ -202,6 +206,7 @@ MonoBehaviour:
       glowOther: 1
   - id: circuit_5
     title: Repair Bench 5
+    toughness: 4
     generator:
       Seed: 1148
       Width: 52
@@ -236,6 +241,7 @@ MonoBehaviour:
       glowOther: 1
   - id: circuit_6
     title: Repair Bench 6
+    toughness: 5
     generator:
       Seed: 1185
       Width: 64

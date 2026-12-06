@@ -19,6 +19,17 @@ namespace Game.Unity
         {
             public LevelJson[] levels;
             public ImageHogJson[] image_hogs;
+            public ChapterJson[] chapters;
+        }
+
+        /// <summary>One chapter of the campaign: its photo-hunt image id and slot letters
+        /// (M mosaic, I image visit, C circuit, D drift), e.g. "M M I M C M M I".</summary>
+        [Serializable]
+        public sealed class ChapterJson
+        {
+            public string name;
+            public string image;
+            public string slots;
         }
 
         /// <summary>One real-image HOG per chapter, in order (see HuntRoadmap).</summary>
@@ -46,6 +57,11 @@ namespace Game.Unity
             public float hunt_size_scale;
             public bool glass_fog;
             public float base_saturation;
+            public bool grey_until_lens;
+            public float decoy_percent;
+            public float decoy_tint_keep;
+            public float max_overlap;
+            public string extra_atlas;
             public float icon_scale;
             public float time_limit_seconds;
             public int toughness;
@@ -54,6 +70,9 @@ namespace Game.Unity
             public string mode;
             public string scanner;
             public string reveal_set;
+            /// <summary>fit_height | fit_width | fit_all | fill (default) | fill_zoom. board_zoom is the extra zoom for fill_zoom.</summary>
+            public string board_fit;
+            public float board_zoom;
         }
 
         public static HuntCatalog Load(HuntCatalogAsset asset)
@@ -61,13 +80,42 @@ namespace Game.Unity
             if (asset == null || asset.Count == 0)
                 return LoadJsonFromResources();
             var catalog = asset.ToCatalog();
-            if (catalog.ImageHogs.Count > 0)
+            if (catalog.ImageHogs.Count > 0 && !catalog.Plan.IsEmpty)
                 return catalog;
-            // Asset predates image HOGs: take them from catalog.json.
+            // Asset predates image HOGs / chapter plans: take the missing parts from catalog.json.
             if (!HuntContentResources.TryLoadText(SilhouetteFolder, "catalog.json", out var json))
                 return catalog;
-            var hogs = ImageHogsFromJson(json);
-            return hogs.Count == 0 ? catalog : new HuntCatalog(catalog.Levels, hogs);
+            var hogs = catalog.ImageHogs.Count > 0 ? new List<ImageHogDef>(catalog.ImageHogs) : ImageHogsFromJson(json);
+            var plan = catalog.Plan.IsEmpty ? PlanFromJson(json) : catalog.Plan;
+            return new HuntCatalog(catalog.Levels, hogs, plan);
+        }
+
+        public static HuntChapterPlan PlanFromJson(string json)
+        {
+            var data = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<CatalogJson>(json);
+            return PlanFromRows(data?.chapters);
+        }
+
+        public static HuntChapterPlan PlanFromRows(ChapterJson[] rows)
+        {
+            var list = new List<HuntChapterDef>();
+            if (rows == null)
+                return new HuntChapterPlan(list);
+            for (var i = 0; i < rows.Length; i++)
+            {
+                var row = rows[i];
+                if (row == null)
+                    continue;
+                if (!HuntChapterDef.TryParseSlots(row.slots, out var slots, out var error))
+                {
+                    Debug.LogWarning("[HuntCatalog] chapter " + (i + 1) + ": " + error);
+                    continue;
+                }
+
+                list.Add(new HuntChapterDef(row.image, slots, row.name));
+            }
+
+            return new HuntChapterPlan(list);
         }
 
         public static List<ImageHogDef> ImageHogsFromJson(string json)
@@ -109,7 +157,7 @@ namespace Game.Unity
 
             if (defs.Count == 0)
                 return HuntCatalog.Fallback("horse.json");
-            return new HuntCatalog(defs, ImageHogsFromJson(json));
+            return new HuntCatalog(defs, ImageHogsFromJson(json), PlanFromRows(data.chapters));
         }
 
         public static HuntSilhouetteEntry[] EntriesFromJson(string json)

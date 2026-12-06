@@ -1,4 +1,5 @@
 using System.IO;
+using Game.Unity.Circuit;
 using UnityEditor;
 using UnityEngine;
 
@@ -7,6 +8,8 @@ namespace Game.Unity.Editor
     public static class HuntCatalogMenu
     {
         public const string AssetPath = "Assets/Game/Unity/Data/HuntCatalog.asset";
+        public const string CircuitLevelsPath = "Assets/Game/Unity/Data/CircuitLevels.asset";
+        public const string DriftLevelsPath = "Assets/Game/Unity/Data/DriftLevels.asset";
 
         [MenuItem("Nixin Studio/Hidden Mosaic/Import Catalog JSON into Asset")]
         public static void ImportCatalogJsonIntoAsset()
@@ -29,6 +32,15 @@ namespace Game.Unity.Editor
             for (var i = 0; i < hogs.Count; i++)
                 hogEntries[i] = HuntImageHogEntry.FromDef(hogs[i]);
             asset.ReplaceImageHogs(hogEntries);
+            var data = JsonUtility.FromJson<HuntCatalogLoader.CatalogJson>(json);
+            var rows = data?.chapters ?? new HuntCatalogLoader.ChapterJson[0];
+            var chapters = new HuntChapterEntry[rows.Length];
+            for (var i = 0; i < rows.Length; i++)
+                chapters[i] = HuntChapterEntry.FromJson(rows[i]);
+            asset.ReplaceChapters(chapters);
+            asset.SetModeLevels(
+                asset.CircuitLevels != null ? asset.CircuitLevels : AssetDatabase.LoadAssetAtPath<CircuitLevelSet>(CircuitLevelsPath),
+                asset.DriftLevels != null ? asset.DriftLevels : AssetDatabase.LoadAssetAtPath<DriftLevelSet>(DriftLevelsPath));
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             Selection.activeObject = asset;

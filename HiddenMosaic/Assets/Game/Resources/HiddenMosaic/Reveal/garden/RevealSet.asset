@@ -13,15 +13,18 @@ MonoBehaviour:
   m_Name: RevealSet
   m_EditorClassIdentifier: Game.Unity::Game.Unity.RevealSetAsset
   id: garden
-  title: "Moonlit Garden"
-  description: "Night has settled over the cottage garden. Sweep the flashlight across the beds to bring back the daylight and spot what is hiding among the flowers."
+  title: Moonlit Garden
+  description: Night has settled over the cottage garden. Sweep the flashlight across
+    the beds to bring back the daylight and spot what is hiding among the flowers.
   day: {fileID: 2800000, guid: feed4ceef2a1c48a2b9f7f003633db8e, type: 3}
   night: {fileID: 2800000, guid: 4c2296b69dd9241b5a098ba589252290, type: 3}
-  objects: {fileID: 0}
+  objects: {fileID: 4900000, guid: cb6eef065f7b45ac9434cd395be0fb40, type: 3}
   background: {r: 0.0235, g: 0.0314, b: 0.0588, a: 1}
+  thumbnail: {fileID: 0}
   scanner: Flashlight
   lensRadius: 0.12
   timeLimitSeconds: 90
   toughness: 2
   targetsPerWave: 3
   waves: 2
+  boardZoom: 0

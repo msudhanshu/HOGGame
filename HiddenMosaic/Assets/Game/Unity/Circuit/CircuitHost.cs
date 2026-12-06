@@ -48,10 +48,17 @@ namespace Game.Unity.Circuit
         int _attempt;
         int _lastTickSecond = -1;
         float _levelStartTime;
+        /// <summary>Roadmap node this board was launched for; null = lab mode.</summary>
+        HuntNode _node;
+        int _continues;
+        bool _adContinueUsed;
 
         public CircuitRepairSession Session => _session;
         public CircuitBoardRenderer BoardRenderer => _renderer;
         public bool Running => _running;
+        /// <summary>Roadmap node this board was launched for (null in lab mode).</summary>
+        public HuntNode CampaignNode => _node;
+        public CircuitLevel Level => _level;
         bool Paused => HuntPopups.AnyOpen || (_hud != null && _hud.ModalOpen);
 
         void Start()
@@ -70,6 +77,15 @@ namespace Game.Unity.Circuit
             _hud.BackPressed += OnBack;
             _hud.PowerPressed += PowerOn;
             _material = MosaicGlass.PlainSpriteMaterial();
+            HuntWallet.EnsureStarterGrant();
+            _node = HuntModeCampaign.NodeFor(HuntNodeKind.Circuit);
+            if (_node != null)
+            {
+                if (HuntRoadmapService.CircuitLevels != null)
+                    levelSet = HuntRoadmapService.CircuitLevels;
+                levelIndex = _node.ModeIndex;
+            }
+
             LoadLevel(levelIndex);
         }
 
@@ -92,6 +108,7 @@ namespace Game.Unity.Circuit
             _attempt++;
             _lastTickSecond = -1;
             _awaitingPower = false;
+            _continues = 0;
 
             var p = _level.generator.Clone();
             if (_level.newBoardOnRetry)
@@ -488,10 +505,20 @@ namespace Game.Unity.Circuit
             var elapsed = Time.time - _levelStartTime;
             HuntAnalytics.LevelComplete(_level.id, levelIndex, _attempt, elapsed, _session.Mistakes);
             _hud.Banner("BOARD REPAIRED!", HuntUiTheme.Current.success, 3f);
+            var stars = _continues > 0
+                ? 1
+                : Mathf.Max(1, HuntEconomyRules.StarsFor(_clock.RemainingFraction, 0, HuntWallet.Tuning) - (_session.Mistakes >= 3 ? 1 : 0));
+            if (_node != null)
+            {
+                var payload = HuntModeCampaign.Win(_node, stars, _clock.Remaining, "Board Repaired!", ExitToHome);
+                HuntTweener.Delay(this, 1.8f, () => HuntPopups.Win(payload));
+                return;
+            }
+
             HuntTweener.Delay(this, 1.8f, () => HuntPopups.Win(new HuntWinPayload
             {
                 Title = "Board Repaired!",
-                Stars = Mathf.Max(1, HuntEconomyRules.StarsFor(_clock.RemainingFraction, 0, HuntWallet.Tuning) - (_session.Mistakes >= 3 ? 1 : 0)),
+                Stars = stars,
                 Coins = 0,
                 CanDouble = false,
                 RequestDouble = done => done(0),
@@ -511,26 +538,43 @@ namespace Game.Unity.Circuit
             HuntHaptics.Heavy();
             HuntAnalytics.LevelFail(_level.id, levelIndex, _attempt, "time_out", Time.time - _levelStartTime,
                 _session.FixedCount, _session.FaultCount, _session.Mistakes);
-            HuntTweener.Delay(this, 0.6f, () => HuntPopups.Fail(new HuntFailPayload
+            HuntTweener.Delay(this, 0.6f, ShowFail);
+        }
+
+        void ShowFail()
+        {
+            if (_node != null)
+            {
+                HuntPopups.Fail(HuntModeCampaign.Fail(_session.FixedCount, _session.FaultCount, _continues, _adContinueUsed,
+                    (seconds, ad) =>
+                    {
+                        _adContinueUsed |= ad;
+                        _continues++;
+                        Continue(seconds);
+                    }, ShowFail, Restart, ExitToHome));
+                return;
+            }
+
+            HuntPopups.Fail(new HuntFailPayload
             {
                 Found = _session.FixedCount,
                 Total = _session.FaultCount,
                 ContinueCost = 0,
                 ContinueSeconds = 30f,
-                OnContinueCoins = Continue,
+                OnContinueCoins = () => Continue(30f),
                 OnRetry = Restart,
                 OnHome = ExitToHome
-            }));
+            });
         }
 
-        /// <summary>Lab build: continues are free.</summary>
-        void Continue()
+        /// <summary>Lab build: continues are free. Campaign: paid / ad via HuntModeCampaign.Fail.</summary>
+        void Continue(float seconds)
         {
-            _clock.AddTime(30f);
+            _clock.AddTime(seconds);
             _running = true;
             _lastTickSecond = -1;
             RefreshHud();
-            _hud.Banner("+30s", HuntUiTheme.Current.success, 1.2f);
+            _hud.Banner("+" + Mathf.RoundToInt(seconds) + "s", HuntUiTheme.Current.success, 1.2f);
         }
 
         void Restart()

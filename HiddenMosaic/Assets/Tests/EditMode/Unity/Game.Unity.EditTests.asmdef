@@ -5,6 +5,7 @@
         "Game.Core",
         "Game.Unity",
         "Nixin.Game.Core",
+        "Nixin.Game.Core.Debug",
         "Nixin.Monetization",
         "Nixin.Mosaic.Core",
         "UnityEngine.TestRunner",

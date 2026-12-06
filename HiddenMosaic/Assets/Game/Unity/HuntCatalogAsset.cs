@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
+using Game.Unity.Circuit;
 using UnityEngine;
 
 namespace Game.Unity
@@ -10,8 +12,47 @@ namespace Game.Unity
         [SerializeField] HuntSilhouetteEntry[] entries = Array.Empty<HuntSilhouetteEntry>();
         [Tooltip("One real-image HOG per chapter (after every N mosaics). Empty = taken from catalog.json image_hogs.")]
         [SerializeField] HuntImageHogEntry[] imageHogs = Array.Empty<HuntImageHogEntry>();
+        [Tooltip("Campaign layout. Each chapter: image id + slots (M mosaic, I image visit, C circuit, D drift). " +
+                 "Mosaic/circuit/drift slots take the next row of their list. Empty = taken from catalog.json chapters.")]
+        [SerializeField] HuntChapterEntry[] chapters = Array.Empty<HuntChapterEntry>();
+        [Tooltip("Circuit levels used by C slots, in order.")]
+        [SerializeField] CircuitLevelSet circuitLevels;
+        [Tooltip("Drift levels used by D slots, in order.")]
+        [SerializeField] DriftLevelSet driftLevels;
 
         public HuntSilhouetteEntry[] Entries => entries;
+        public CircuitLevelSet CircuitLevels => circuitLevels;
+        public DriftLevelSet DriftLevels => driftLevels;
+
+        /// <summary>Roadmap view of the circuit levels (C slots).</summary>
+        public List<HuntModeLevelRef> CircuitRefs()
+        {
+            var list = new List<HuntModeLevelRef>();
+            if (circuitLevels == null)
+                return list;
+            for (var i = 0; i < circuitLevels.levels.Count; i++)
+            {
+                var l = circuitLevels.levels[i];
+                list.Add(new HuntModeLevelRef(l.id, l.title, l.toughness));
+            }
+
+            return list;
+        }
+
+        /// <summary>Roadmap view of the drift levels (D slots).</summary>
+        public List<HuntModeLevelRef> DriftRefs()
+        {
+            var list = new List<HuntModeLevelRef>();
+            if (driftLevels == null || driftLevels.levels == null)
+                return list;
+            for (var i = 0; i < driftLevels.levels.Count; i++)
+            {
+                var l = driftLevels.levels[i];
+                list.Add(new HuntModeLevelRef(string.IsNullOrWhiteSpace(l.id) ? "drift_" + (i + 1) : l.id, l.title, l.toughness));
+            }
+
+            return list;
+        }
         public int Count => entries == null ? 0 : entries.Length;
 
         public HuntCatalog ToCatalog()
@@ -24,7 +65,28 @@ namespace Game.Unity
             var hogs = new ImageHogDef[imageHogs == null ? 0 : imageHogs.Length];
             for (var i = 0; i < hogs.Length; i++)
                 hogs[i] = imageHogs[i] != null ? imageHogs[i].ToDef() : null;
-            return new HuntCatalog(defs, hogs);
+            return new HuntCatalog(defs, hogs, HuntCatalogLoader.PlanFromRows(ChapterRows()));
+        }
+
+        HuntCatalogLoader.ChapterJson[] ChapterRows()
+        {
+            if (chapters == null)
+                return Array.Empty<HuntCatalogLoader.ChapterJson>();
+            var rows = new HuntCatalogLoader.ChapterJson[chapters.Length];
+            for (var i = 0; i < chapters.Length; i++)
+                rows[i] = chapters[i]?.ToJson();
+            return rows;
+        }
+
+        public void SetModeLevels(CircuitLevelSet circuits, DriftLevelSet drifts)
+        {
+            circuitLevels = circuits;
+            driftLevels = drifts;
+        }
+
+        public void ReplaceChapters(HuntChapterEntry[] next)
+        {
+            chapters = next ?? Array.Empty<HuntChapterEntry>();
         }
 
         public void ReplaceEntries(HuntSilhouetteEntry[] next)
@@ -36,6 +98,22 @@ namespace Game.Unity
         {
             imageHogs = next ?? Array.Empty<HuntImageHogEntry>();
         }
+    }
+
+    [Serializable]
+    public sealed class HuntChapterEntry
+    {
+        [Tooltip("Optional display name; empty = era name table.")]
+        [SerializeField] string name = "";
+        [Tooltip("image_hogs id played by every I slot (visit 1, 2, 3 use new, smaller objects).")]
+        [SerializeField] string image = "";
+        [Tooltip("M mosaic, I image visit, C circuit, D drift. E.g. \"M M I M C M M I\".")]
+        [SerializeField] string slots = "M M M M M I";
+
+        public HuntCatalogLoader.ChapterJson ToJson() => new HuntCatalogLoader.ChapterJson { name = name, image = image, slots = slots };
+
+        public static HuntChapterEntry FromJson(HuntCatalogLoader.ChapterJson row) =>
+            new HuntChapterEntry { name = row?.name ?? "", image = row?.image ?? "", slots = row?.slots ?? "" };
     }
 
     [Serializable]
@@ -94,6 +172,16 @@ namespace Game.Unity
         [SerializeField] bool glassFog = true;
         [Tooltip("0 = grey board outside the lens; ~0.55 keeps muted colour.")]
         [SerializeField, Range(0f, 1f)] float baseSaturation;
+        [Tooltip("Grey board everywhere except under the lens (ignores Base Saturation).")]
+        [SerializeField] bool greyUntilLens;
+        [Tooltip("0-100: share of filler tiles swapped for real-coloured atlas icons (never on the find list). 0 = off.")]
+        [SerializeField, Range(0f, 100f)] float decoyPercent;
+        [Tooltip("0 = decoys keep their own colours, 1 = tinted with the silhouette colour.")]
+        [SerializeField, Range(0f, 1f)] float decoyTintKeep;
+        [Tooltip("0 = layout untouched. Otherwise filler icons are removed until none covers more than this share of a neighbour (0.2 = 20%). Targets are never removed.")]
+        [SerializeField, Range(0f, 1f)] float maxOverlap;
+        [Tooltip("Extra atlas file(s), comma-separated, added to the level's own atlas list. E.g. ducks.atlas.json on hard levels.")]
+        [SerializeField] string extraAtlas = "";
         [Tooltip("Multiplier on all board icon sizes.")]
         [SerializeField] float iconScale = 1f;
         [SerializeField] float timeLimitSeconds = 60f;
@@ -107,6 +195,12 @@ namespace Game.Unity
         [SerializeField] string scanner = "";
         [Tooltip("Reveal levels only: folder under Resources/HiddenMosaic/Reveal. Empty = silhouetteFile.")]
         [SerializeField] string revealSet = "";
+        [Tooltip("FitHeight: height touches the screen, width pans or leaves bars. FitWidth: the reverse. " +
+                 "FitAll: whole board visible, bars on the short side. Fill (auto): the tighter side touches the screen, " +
+                 "the other overflows and pans, never any empty space. FillZoom: Fill plus the extra Board Zoom.")]
+        [SerializeField] HuntBoardFit boardFit = HuntBoardFit.Fill;
+        [Tooltip("Extra zoom on top of Fill, scale (1 + value). Only used by FillZoom.")]
+        [SerializeField, Range(0f, 3f)] float boardZoom;
 
         public string SilhouetteFile => silhouetteFile;
         public string Title => title;
@@ -134,7 +228,14 @@ namespace Game.Unity
                 scanner,
                 revealSet,
                 baseSaturation,
-                iconScale);
+                iconScale,
+                boardFit,
+                boardZoom,
+                greyUntilLens,
+                decoyPercent,
+                decoyTintKeep,
+                maxOverlap,
+                extraAtlas);
         }
 
         public static HuntSilhouetteEntry FromJson(HuntCatalogLoader.LevelJson row)
@@ -160,6 +261,13 @@ namespace Game.Unity
             entry.mode = HuntLevelDef.ParseMode(row.mode);
             entry.scanner = row.scanner ?? "";
             entry.revealSet = row.reveal_set ?? "";
+            entry.boardFit = HuntBoardView.Parse(row.board_fit);
+            entry.boardZoom = HuntBoardView.Normalize(row.board_zoom);
+            entry.greyUntilLens = row.grey_until_lens;
+            entry.decoyPercent = row.decoy_percent;
+            entry.decoyTintKeep = row.decoy_tint_keep;
+            entry.maxOverlap = row.max_overlap;
+            entry.extraAtlas = row.extra_atlas ?? "";
             return entry;
         }
     }

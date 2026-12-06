@@ -222,7 +222,7 @@ namespace Game.Unity.Circuit
 
         /// <summary>
         /// Swap tray: shows the fitted part's board label and the candidate replacements. Resistors are drawn
-        /// with their colour bands only (no value text) - reading them is the skill.
+        /// as a small banded icon plus the value in plain text, so no colour-code maths is needed.
         /// </summary>
         public void ShowTray(CircuitPartDef part, CircuitFaultDef fault, Action<int> onPick, Action onCancel)
         {
@@ -237,7 +237,7 @@ namespace Game.Unity.Circuit
             HuntUiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(860f, 80f), new Vector2(0f, -70f));
             var hint = HuntUiKit.Label(card,
                 resistor
-                    ? "Board label says " + part.RefDes + " = " + part.Value + ". Pick the matching bands."
+                    ? "Board label says " + part.RefDes + " = " + part.Value + ". Pick the matching resistor."
                     : "The can is blown. Board label says " + part.Value + ".",
                 32, theme.inkSoft, TextAnchor.MiddleCenter);
             HuntUiKit.Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(860f, 90f), new Vector2(0f, -150f));
@@ -264,17 +264,20 @@ namespace Game.Unity.Circuit
 
         static void ResistorIcon(RectTransform parent, long ohms)
         {
+            var theme = HuntUiTheme.Current;
             var lead = new Color(0.78f, 0.8f, 0.82f);
             var leadImg = HuntUiKit.Image(parent, "Leads", HuntUiSprites.White, lead);
-            HuntUiKit.Place(leadImg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(640f, 10f));
-            var body = HuntUiKit.Rounded(parent, "Body", new Color(0.85f, 0.75f, 0.54f), 40f);
-            HuntUiKit.Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(420f, 84f));
+            HuntUiKit.Place(leadImg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(330f, 10f), new Vector2(-210f, 0f));
+            var body = HuntUiKit.Rounded(parent, "Body", new Color(0.85f, 0.75f, 0.54f), 30f);
+            HuntUiKit.Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(240f, 70f), new Vector2(-210f, 0f));
+            var label = HuntUiKit.Label(parent, ResistorCode.Format(ohms) + " Ω", 60, theme.ink, TextAnchor.MiddleLeft, false, FontStyle.Bold, true);
+            HuntUiKit.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(300f, 100f), new Vector2(190f, 0f));
             var bands = ResistorCode.Encode(ohms);
-            float[] xs = { -150f, -85f, -25f, 125f };
+            float[] xs = { -85f, -48f, -14f, 72f };
             for (var i = 0; i < bands.Length; i++)
             {
                 var band = HuntUiKit.Image(body.rectTransform, "Band" + i, HuntUiSprites.White, CircuitPalette.Band(bands[i]));
-                HuntUiKit.Place(band.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(30f, i == 0 || i == bands.Length - 1 ? 84f : 74f), new Vector2(xs[i], 0f));
+                HuntUiKit.Place(band.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(18f, i == 0 || i == bands.Length - 1 ? 70f : 62f), new Vector2(xs[i], 0f));
             }
         }
 

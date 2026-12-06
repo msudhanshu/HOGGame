@@ -207,7 +207,7 @@ namespace Game.Unity
 
             var eraIndex = _p.Node != null ? _p.Node.Chapter + 1 : 1;
             _era.text = ("ERA " + eraIndex + (string.IsNullOrEmpty(_p.EraName) ? "" : "  ·  " + _p.EraName)).ToUpperInvariant();
-            _title.text = hog ? "PHOTO HUNT" : "LEVEL " + number;
+            _title.text = hog ? HuntFlow.KindTag(_p.Node) : "LEVEL " + number;
             for (var i = 0; i < _stars.Length; i++)
                 _stars[i].color = i < _p.BestStars ? theme.accent : new Color(1f, 1f, 1f, 0.18f);
             _jump.gameObject.SetActive(_p.DifficultyUp);
@@ -284,6 +284,14 @@ namespace Game.Unity
             _boostRow.gameObject.SetActive(any);
             if (!any)
                 return;
+            // Keep tiles a sensible width when fewer than three are offered.
+            var layout = _boostRow.GetComponent<HorizontalLayoutGroup>();
+            if (layout != null)
+            {
+                var pad = Mathf.Max(0, 3 - choices.Length) * 165;
+                layout.padding = new RectOffset(pad, pad, 0, 0);
+            }
+
             for (var i = 0; i < choices.Length; i++)
                 _boosts.Add(BuildBoost(choices[i]));
             RefreshBoosts();
@@ -329,7 +337,7 @@ namespace Game.Unity
             if (!tile.Chosen)
             {
                 var owned = HuntHintStock.Count(tile.Kind) > 0;
-                if (!owned && !HuntWallet.CanAfford(HuntCurrencies.Coins, HuntHintStock.Price(tile.Kind)))
+                if (!owned && !HuntWallet.CanAfford(HuntCurrencies.Coins, HuntHintStock.Price(tile.Kind, _p.Toughness)))
                 {
                     HuntToast.Show("Not enough coins");
                     return;
@@ -348,7 +356,7 @@ namespace Game.Unity
                 var t = _boosts[i];
                 var color = HuntHintDock.ColorOf(t.Kind);
                 var count = HuntHintStock.Count(t.Kind);
-                t.Info.text = count > 0 ? "OWNED  ×" + count : HuntHintStock.Price(t.Kind) + " COINS";
+                t.Info.text = count > 0 ? "OWNED  ×" + count : HuntHintStock.Price(t.Kind, _p.Toughness) + " COINS";
                 t.Info.color = count > 0 ? theme.inkSoft : theme.accent;
                 t.Check.gameObject.SetActive(t.Chosen);
                 t.Face.color = HuntUiTheme.WithAlpha(color, t.Chosen ? 0.22f : 0.08f);
@@ -682,6 +690,8 @@ namespace Game.Unity
     public sealed class HuntJamPayload
     {
         public string Currency = HuntCurrencies.Hints;
+        /// <summary>Set for a powerup jam: the icon shows that powerup's glyph.</summary>
+        public HuntHintKind? Hint;
         public string Title = "Out of Hints!";
         public string Message = "";
         public bool AdAvailable;
@@ -740,10 +750,19 @@ namespace Game.Unity
             _message.text = _p.Message;
             for (var i = _iconSlot.childCount - 1; i >= 0; i--)
                 Destroy(_iconSlot.GetChild(i).gameObject);
-            var icon = _p.Currency == HuntCurrencies.Coins
-                ? HuntUiKit.CoinIcon(_iconSlot, 220f)
-                : HuntUiKit.HintBadgeIcon(_iconSlot, 220f);
-            HuntUiKit.Stretch(icon);
+            if (_p.Hint.HasValue)
+            {
+                var glyph = HuntUiKit.Icon(_iconSlot, HuntHintDock.GlyphOf(_p.Hint.Value), HuntHintDock.ColorOf(_p.Hint.Value),
+                    new Vector2(200f, 200f));
+                HuntUiKit.Stretch(glyph.rectTransform, 10f);
+            }
+            else
+            {
+                var icon = _p.Currency == HuntCurrencies.Coins
+                    ? HuntUiKit.CoinIcon(_iconSlot, 220f)
+                    : HuntUiKit.HintBadgeIcon(_iconSlot, 220f);
+                HuntUiKit.Stretch(icon);
+            }
             _ad.gameObject.SetActive(_p.AdAvailable && _p.OnAd != null);
             _ad.SetLabel(_p.AdLabel);
             _coins.gameObject.SetActive(_p.CoinCost > 0 && _p.OnCoins != null);
@@ -757,6 +776,70 @@ namespace Game.Unity
         {
             HuntHaptics.Medium();
             Stagger(0.15f, _iconSlot, _ad.Root, _coins.Root, _shop.Root);
+        }
+    }
+
+    // ───────────────────────────── New powerup (unlock coach) ─────────────────────────────
+
+    public sealed class HuntPowerupUnlockPayload
+    {
+        public HuntHintKind Kind;
+        public int Gift;
+        public Action OnClose;
+    }
+
+    public sealed class HuntPowerupUnlockPopup : HuntPopupBase<HuntPowerupUnlockPayload>
+    {
+        HuntPowerupUnlockPayload _p;
+        Text _title;
+        Text _name;
+        Text _message;
+        Text _gift;
+        RectTransform _iconSlot;
+        HuntKitButton _ok;
+
+        protected override Vector2 CardSize => new Vector2(860f, 980f);
+        protected override string OpenSfx => NixinAudio.Win;
+
+        protected override void BuildContent(RectTransform card)
+        {
+            _title = HuntUiKit.Ribbon(card, "NEW POWERUP!", Theme.accent, 760f);
+            _iconSlot = AtTop(HuntUiKit.Rect("IconSlot", card), 130f, new Vector2(240f, 240f));
+            var bob = _iconSlot.gameObject.AddComponent<HuntFloatBob>();
+            bob.amplitude = 10f;
+            bob.rotate = 6f;
+            _name = HuntUiKit.Label(card, "", 64, Color.white, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
+            AtTop(_name.rectTransform, 390f, new Vector2(760f, 80f));
+            _message = Body(card, "", 480f, 150f, 40);
+            _gift = HuntUiKit.Label(card, "", 40, Theme.accent, TextAnchor.MiddleCenter, false, FontStyle.Bold, true);
+            AtTop(_gift.rectTransform, 640f, new Vector2(760f, 60f));
+            _ok = HuntUiKit.Button(card, "GOT IT", Theme.success, new Vector2(560f, 130f), () => Dismiss(_p?.OnClose), null, 48);
+            HuntUiKit.Place(_ok.Root, new Vector2(0.5f, 0f), new Vector2(560f, 130f), new Vector2(0f, 110f));
+        }
+
+        public override void Bind(HuntPowerupUnlockPayload payload)
+        {
+            EnsureBuilt();
+            _p = payload ?? new HuntPowerupUnlockPayload();
+            var tuning = HuntWallet.Tuning;
+            var color = HuntHintDock.ColorOf(_p.Kind);
+            for (var i = _iconSlot.childCount - 1; i >= 0; i--)
+                Destroy(_iconSlot.GetChild(i).gameObject);
+            var glow = HuntUiKit.Image(_iconSlot, "Glow", HuntUiSprites.Radial, HuntUiTheme.WithAlpha(color, 0.45f));
+            HuntUiKit.Stretch(glow.rectTransform, -60f);
+            var glyph = HuntUiKit.Icon(_iconSlot, HuntHintDock.GlyphOf(_p.Kind), color, new Vector2(200f, 200f));
+            HuntUiKit.Stretch(glyph.rectTransform, 20f);
+            _name.text = HuntHints.Name(_p.Kind, tuning);
+            _name.color = color;
+            _message.text = HuntHints.Description(_p.Kind, tuning) + ".";
+            _gift.text = _p.Gift > 0 ? "+" + _p.Gift + " FREE" : "";
+            SetBackHandler(() => Dismiss(_p.OnClose));
+        }
+
+        protected override void OnShown()
+        {
+            HuntHaptics.Medium();
+            Stagger(0.15f, _iconSlot, _name.transform, _gift.transform, _ok.Root);
         }
     }
 
@@ -922,6 +1005,8 @@ namespace Game.Unity
     {
         public int Chapter;
         public int Coins;
+        /// <summary>Null = "Chapter N Complete!" (last level of the chapter).</summary>
+        public string Title;
         public Action OnContinue;
     }
 
@@ -979,7 +1064,7 @@ namespace Game.Unity
         {
             EnsureBuilt();
             _p = payload ?? new HuntChapterPayload();
-            _title.text = "Chapter " + (_p.Chapter + 1) + " Complete!";
+            _title.text = _p.Title ?? "Chapter " + (_p.Chapter + 1) + " Complete!";
             _reward.text = "+" + _p.Coins;
             _reward.gameObject.SetActive(false);
             _opened = false;

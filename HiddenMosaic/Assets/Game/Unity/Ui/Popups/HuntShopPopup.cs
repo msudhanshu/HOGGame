@@ -61,15 +61,17 @@ namespace Game.Unity
 
             // ---- HINTS: packs of 3, bought with coins ----
             _buildTab = TabHints;
-            Section("HINT PACKS");
+            Section("POWERUP PACKS");
             var tuning = HuntWallet.Tuning;
             for (var i = 0; i < HuntHints.All.Length; i++)
             {
                 var kind = HuntHints.All[i];
                 var price = HuntHints.PackPrice(kind, tuning);
+                var unlocked = HuntHintStock.IsUnlocked(kind);
                 var row = Item(HuntHints.Name(kind, tuning) + "  ×" + HuntHints.PackSize,
-                    HuntHints.Description(kind, tuning),
-                    HuntHintDock.GlyphOf(kind), Theme.accent, HuntUiKit.CoinSprite, () => price.ToString(), () => true, null, () => BuyPack(kind));
+                    unlocked ? HuntHints.Description(kind, tuning) : "Unlocks at Level " + HuntHintStock.UnlockLevel(kind),
+                    HuntHintDock.GlyphOf(kind), Theme.accent, HuntUiKit.CoinSprite, () => price.ToString(),
+                    () => HuntHintStock.IsUnlocked(kind), null, () => BuyPack(kind));
                 row.IconBg.color = HuntUiTheme.WithAlpha(HuntHintDock.ColorOf(kind), 0.2f);
                 row.Icon.color = HuntHintDock.ColorOf(kind);
                 row.Buy.SetColor(Theme.accent);
@@ -89,7 +91,7 @@ namespace Game.Unity
                 }));
 
             // Coin->hint conversion and real-money rows are hidden (economy control / IAP not shipped).
-            Item("Free Lock-on", "Watch a short video", HuntHintDock.GlyphOf(Game.Core.HuntHintKind.LockOn), Theme.info,
+            Item("Free Spotlight", "Watch a short video", HuntHintDock.GlyphOf(Game.Core.HuntHintKind.LockOn), Theme.info,
                 NixinIcons.Load(NixinIcons.Play),
                 () => "+1", () => Monetization.IsAvailable(HuntPlacements.FreeHint), null,
                 () => Monetization.Request(HuntPlacements.FreeHint, granted =>

@@ -22,6 +22,10 @@ namespace Game.Unity
     [Serializable]
     public sealed class DriftLevel
     {
+        [Tooltip("Stable campaign id (save key d:<id>). Empty = drift_<row number>.")]
+        public string id = "";
+        [Tooltip("1-5 campaign difficulty band (coins, map ring colour).")]
+        [Range(1, 5)] public int toughness = 3;
         [Tooltip("Silhouette JSON in Resources/HiddenMosaic/SilhouetteJson (no extension).")]
         public string file = "horse";
         public string title = "Drifting Horse";
@@ -35,13 +39,20 @@ namespace Game.Unity
         [Range(0.5f, 4f)] public float iconScale = 1f;
         [Tooltip("0 = grey board outside the lens, 1 = full colour while blurred.")]
         [Range(0f, 1f)] public float baseSaturation;
+        [Tooltip("Grey board everywhere except under the lens (overrides Base Saturation).")]
+        public bool greyUntilLens = true;
+
+        [Tooltip("Extra atlas file(s), comma-separated, added to the silhouette's own list (e.g. ducks.atlas.json for a hard level).")]
+        public string extraAtlas = "";
 
         [Header("Decoys")]
-        [Tooltip("Share of filler tiles turned into look-alike icons that are never on the list.")]
-        [Range(0f, 100f)] public float decoyPercent = 35f;
+        [Tooltip("Share of filler tiles turned into real-coloured look-alike icons that are never on the list (100 = no geometry shapes).")]
+        [Range(0f, 100f)] public float decoyPercent = 60f;
         [Tooltip("0 = decoys keep their own icon colours, 1 = fully tinted with the silhouette colour.")]
         [Range(0f, 1f)] public float decoyTintKeep = 0.3f;
-        [Range(0.6f, 1.6f)] public float decoySize = 1.1f;
+        [Range(0.6f, 1.6f)] public float decoySize = 1f;
+        [Tooltip("Icons are removed until none covers more than this share of a neighbour. Targets are never removed. 0 = no limit.")]
+        [Range(0f, 1f)] public float maxOverlap = 0.2f;
 
         [Header("Lens (otherwise taken from the campaign level with the same file)")]
         public bool overrideGlass;

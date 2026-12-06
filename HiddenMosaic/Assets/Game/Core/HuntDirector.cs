@@ -51,8 +51,13 @@ namespace Game.Core
             if (_pool.Count == 0)
                 throw new ArgumentException("Need stamp names from the mosaic.", nameof(availableNames));
 
+            // Authored wave count, plus at most one extra wave when the pool is larger than TargetCount
+            // (reveal buffer of 1–2 spares) so those extras are still findable.
             var maxWaves = (_pool.Count + Current.WaveSize - 1) / Current.WaveSize;
-            WaveCount = Current.WaveCount < maxWaves ? Current.WaveCount : maxWaves;
+            var desired = Current.WaveCount;
+            if (_pool.Count > Current.TargetCount)
+                desired = Current.WaveCount + 1;
+            WaveCount = desired > maxWaves ? maxWaves : desired;
             if (WaveCount < 1)
                 WaveCount = 1;
             _nextName = 0;

@@ -20,6 +20,7 @@ namespace Game.Unity.Editor
         {
             "Assets/Game/Unity/Shaders/MosaicBlurBackdrop.shader",
             "Assets/Game/Unity/Shaders/MosaicSpriteReveal.shader",
+            "Assets/Game/Unity/Shaders/RevealFoundMask.shader",
             "Packages/com.nixin.pinhole/Runtime/Unity/Shaders/PinholeScanner.shader",
         };
 

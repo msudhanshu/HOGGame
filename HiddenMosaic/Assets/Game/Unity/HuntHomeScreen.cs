@@ -18,7 +18,8 @@ namespace Game.Unity
         const string MapPanelName = "MapPanel";
 
         /// <summary>Canvas pixels held for the LevelPlay bottom banner (about 50dp on a phone).</summary>
-        const float BannerReserve = 168f;
+        // Home tiles sit flush with the screen bottom; the banner (if any) overlays them instead of pushing the layout up.
+        const float BannerReserve = 0f;
 
         [SerializeField] HuntCatalogAsset catalogAsset;
 
@@ -228,39 +229,34 @@ namespace Game.Unity
             medal.gameObject.AddComponent<HuntButtonJuice>().pressedScale = 0.97f;
 
             // Levels: a tilted mosaic tile drifting in the background.
-            var levels = HuntUiKit.GlassButton(panel, "LEVELS", theme.glow, new Vector2(300f, 232f), OpenMap, NixinIcons.Load(NixinIcons.Grid), 32, 44f, true);
+            var levels = HuntUiKit.GlassButton(panel, "LEVELS", theme.glow, new Vector2(225f, 174f), OpenMap, NixinIcons.Load(NixinIcons.Grid), 32, 44f, true);
             levels.Root.name = "LevelsTile";
-            HuntUiKit.Place(levels.Root, new Vector2(0.18f, 0.1f), new Vector2(300f, 232f));
-            var drift = levels.Root.gameObject.AddComponent<HuntFloatBob>();
-            drift.amplitude = 8f;
-            drift.speed = 0.7f;
+            HuntUiKit.Place(levels.Root, new Vector2(0.2f, 0f), new Vector2(225f, 174f), new Vector2(0f, 140f));
 
             // Nixin Games: other studio games with Try It. Hidden until the list has a game; red dot while one is new.
-            var games = HuntUiKit.GlassButton(panel, CrossPromoArt.BadgeLabel, theme.violet, new Vector2(300f, 232f), OnGames, CrossPromoArt.BadgeStarSprite(), 28, 44f, true);
+            var games = HuntUiKit.GlassButton(panel, "", theme.violet, new Vector2(225f, 174f), OnGames, null, 32, 44f, true);
+            var badge = HuntUiKit.Image(games.Root, "Badge", CrossPromoArt.BadgeStarSprite(), Color.white);
+            badge.preserveAspect = true;
+            badge.raycastTarget = false;
+            HuntUiKit.Stretch(badge.rectTransform, 10f);
             games.Root.name = "GamesTile";
-            HuntUiKit.Place(games.Root, new Vector2(0.82f, 0.1f), new Vector2(300f, 232f));
+            HuntUiKit.Place(games.Root, new Vector2(0.8f, 0f), new Vector2(225f, 174f), new Vector2(0f, 140f));
             var dot = HuntUiKit.Image(games.Root, "NewDot", HuntUiSprites.Circle, theme.danger);
             HuntUiKit.Place(dot.rectTransform, new Vector2(1f, 1f), new Vector2(46f, 46f), new Vector2(-10f, -10f));
-            var gamesDrift = games.Root.gameObject.AddComponent<HuntFloatBob>();
-            gamesDrift.amplitude = 8f;
-            gamesDrift.speed = 0.6f;
             _gamesTile = games.Root;
             _gamesDot = dot.gameObject;
             RefreshGamesTile();
 
             // Daily Hunt: today's special + login streak. Red dot while something is waiting.
-            var daily = HuntUiKit.GlassButton(panel, "DAILY", theme.accent, new Vector2(300f, 232f), OpenDaily, HuntUiSprites.Star, 32, 44f, true);
+            var daily = HuntUiKit.GlassButton(panel, "DAILY", theme.accent, new Vector2(225f, 174f), OpenDaily, HuntUiSprites.Star, 32, 44f, true);
             daily.Root.name = "DailyTile";
-            HuntUiKit.Place(daily.Root, new Vector2(0.5f, 0.1f), new Vector2(300f, 232f));
+            HuntUiKit.Place(daily.Root, new Vector2(0.5f, 0f), new Vector2(225f, 174f), new Vector2(0f, 140f));
             var dailyDot = HuntUiKit.Image(daily.Root, "NewDot", HuntUiSprites.Circle, theme.danger);
             HuntUiKit.Place(dailyDot.rectTransform, new Vector2(1f, 1f), new Vector2(46f, 46f), new Vector2(-10f, -10f));
             _dailyDot = dailyDot.gameObject;
-            var dailyBob = daily.Root.gameObject.AddComponent<HuntFloatBob>();
-            dailyBob.amplitude = 8f;
-            dailyBob.speed = 0.8f;
 
-            // Dev-only entry to the experimental drift hunt (moving targets, lock-on picks).
-            if (Debug.isDebugBuild)
+            // Trial modes, only while DebugConfig 'Show Trial Modes' is on: experimental drift hunt (moving targets, lock-on picks).
+            if (HuntDebugConfig.ShowTrialModes)
             {
                 var driftLab = HuntUiKit.Button(panel, "Drift (lab)", theme.danger, new Vector2(300f, 110f), OnDriftLab, fontSize: 40);
                 driftLab.Root.name = "DriftLab";
@@ -324,7 +320,7 @@ namespace Game.Unity
 
         void PlayIntro()
         {
-            var items = new[] { "Logo", "Medal", "LevelsTile", "TopBar" };
+            var items = new[] { "Logo", "Medal", "TopBar" };
             for (var i = 0; i < items.Length; i++)
             {
                 var t = _home.Find(items[i]);
@@ -343,7 +339,7 @@ namespace Game.Unity
             if (_dailyDot != null)
                 _dailyDot.SetActive(HuntDailyStore.HasAttention);
             var allDone = HuntSave.IsCleared(node);
-            _playSub.text = allDone ? "ALL CLEARED · REPLAY" : node.Kind == HuntNodeKind.ImageHog ? "PHOTO HUNT" : "ERA " + (node.Chapter + 1) + " · LEVEL " + node.Number;
+            _playSub.text = allDone ? "ALL CLEARED · REPLAY" : HuntFlow.KindTag(node) ?? "ERA " + (node.Chapter + 1) + " · LEVEL " + node.Number;
             var def = HuntRoadmapService.LevelFor(node);
             _preview.sprite = null;
             _preview.enabled = false;
@@ -447,10 +443,13 @@ namespace Game.Unity
             var coins = HuntEconomyRules.CoinsForPhoto(stars, first, prevBest, tuning);
             HuntCurrencyPill.HoldOn(HuntCurrencies.Coins, coins);
             HuntWallet.Earn(HuntCurrencies.Coins, coins, "chapter_chest");
+            var next = HuntRoadmapService.Next(node);
+            var closesChapter = next == null || next.Chapter != node.Chapter;
             HuntPopups.Chapter(new HuntChapterPayload
             {
                 Chapter = node.Chapter,
                 Coins = coins,
+                Title = closesChapter ? null : "Photo Hunt Cleared!",
                 OnContinue = () =>
                 {
                     if (_instance == null)

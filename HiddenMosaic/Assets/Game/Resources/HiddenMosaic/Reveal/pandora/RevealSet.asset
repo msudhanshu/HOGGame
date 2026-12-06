@@ -18,7 +18,7 @@ MonoBehaviour:
     Pandora that once grew here.
   day: {fileID: 2800000, guid: 1c7094e72072a41ffb0e3b68b5e0ba97, type: 3}
   night: {fileID: 2800000, guid: f9343917cb27e4d939d2d1355ca338ab, type: 3}
-  objects: {fileID: 0}
+  objects: {fileID: 4900000, guid: 05f331ffaadb407fa75d8d81cb151916, type: 3}
   background: {r: 0.0392, g: 0.0392, b: 0.0471, a: 1}
   thumbnail: {fileID: 0}
   scanner: Magnifier

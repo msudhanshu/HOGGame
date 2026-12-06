@@ -62,11 +62,13 @@ namespace Game.Unity
                     HuntWallet.Earn(HuntCurrencies.Coins, reward.Amount, source);
                     break;
                 case HuntDailyRewardKind.Hint:
-                    HuntWallet.Earn(HuntHintStock.Currency(reward.Hint), reward.Amount, source);
+                    // A still-locked powerup is swapped for Time Freeze (always unlocked).
+                    var hint = HuntHintStock.IsUnlocked(reward.Hint) ? reward.Hint : HuntHintKind.FreezeTime;
+                    HuntWallet.Earn(HuntHintStock.Currency(hint), reward.Amount, source);
                     break;
                 default:
                     HuntWallet.Earn(HuntCurrencies.Coins, reward.Amount, source);
-                    foreach (var kind in HuntHints.All)
+                    foreach (var kind in UnlockedKinds())
                         HuntWallet.Earn(HuntHintStock.Currency(kind), 1, source);
                     break;
             }
@@ -87,10 +89,21 @@ namespace Game.Unity
                 return 0;
             State.HuntDoneDay = Today;
             Save();
-            var kinds = HuntHints.All;
-            var pick = kinds[HuntDaily.PickIndex(Today + "chest", kinds.Length)];
+            var kinds = UnlockedKinds();
+            var pick = kinds[HuntDaily.PickIndex(Today + "chest", kinds.Count)];
             HuntWallet.Earn(HuntHintStock.Currency(pick), 1, "daily_special");
             return HuntDaily.SpecialCoins;
+        }
+
+        static System.Collections.Generic.List<HuntHintKind> UnlockedKinds()
+        {
+            var list = new System.Collections.Generic.List<HuntHintKind>();
+            foreach (var kind in HuntHints.All)
+                if (HuntHintStock.IsUnlocked(kind))
+                    list.Add(kind);
+            if (list.Count == 0)
+                list.Add(HuntHintKind.FreezeTime);
+            return list;
         }
 
         public static string ResetText()

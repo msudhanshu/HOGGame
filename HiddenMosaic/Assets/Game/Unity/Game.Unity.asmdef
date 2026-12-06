@@ -10,6 +10,7 @@
         "Nixin.CrossPromo.Core",
         "Nixin.CrossPromo.UiToolkit",
         "Nixin.Game.Core",
+        "Nixin.Game.Core.Debug",
         "Nixin.Icons",
         "Nixin.Monetization",
         "Nixin.Mosaic",

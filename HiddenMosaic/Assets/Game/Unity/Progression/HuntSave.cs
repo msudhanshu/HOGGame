@@ -16,8 +16,17 @@ namespace Game.Unity
             if (_catalog != null && asset == null)
                 return;
             _catalog = HuntRemoteConfig.Apply(HuntCatalogLoader.Load(asset));
-            _nodes = HuntRoadmap.Build(_catalog, HuntRemoteConfig.ChapterSize);
+            CircuitLevels = asset != null ? asset.CircuitLevels : null;
+            DriftLevels = asset != null ? asset.DriftLevels : null;
+            _nodes = HuntRoadmap.Build(_catalog,
+                asset != null ? asset.CircuitRefs() : null,
+                asset != null ? asset.DriftRefs() : null,
+                HuntRemoteConfig.ChapterSize);
         }
+
+        /// <summary>Level sets behind Circuit / Drift nodes (null before Use with an asset).</summary>
+        public static Game.Unity.Circuit.CircuitLevelSet CircuitLevels { get; private set; }
+        public static DriftLevelSet DriftLevels { get; private set; }
 
         public static HuntCatalog Catalog
         {
@@ -72,6 +81,8 @@ namespace Game.Unity
         {
             if (node == null)
                 return 1;
+            if (node.ModeLevel != null)
+                return node.ModeLevel.Toughness;
             return node.Kind == HuntNodeKind.Mosaic ? LevelFor(node).Toughness : node.ImageHog.Toughness;
         }
 
@@ -79,16 +90,17 @@ namespace Game.Unity
         {
             if (node == null)
                 return "";
+            if (node.ModeLevel != null)
+                return node.ModeLevel.Title;
             return node.Kind == HuntNodeKind.Mosaic ? LevelFor(node).Title : node.ImageHog.Title;
         }
     }
 
-    /// <summary>Persistent progress (stars + unlock) in PlayerPrefs. Replaces the old
-    /// hunt.progress.highest_unlocked key (migrated once).</summary>
+    /// <summary>Persistent progress (stars + unlock) in PlayerPrefs. v2 = chapter-plan roadmap
+    /// (Dec 2026); v1 / legacy progress is not carried over.</summary>
     public static class HuntSave
     {
-        const string Key = "hunt.save.v1";
-        const string LegacyKey = "hunt.progress.highest_unlocked";
+        const string Key = "hunt.save.v2";
 
         static HuntProgressState _state;
 
@@ -112,12 +124,6 @@ namespace Game.Unity
             }
 
             _state = new HuntProgressState();
-            if (PlayerPrefs.HasKey(LegacyKey))
-            {
-                var legacy = PlayerPrefs.GetInt(LegacyKey, 0);
-                _state.UnlockUpTo(HuntRoadmap.NodeIndexForCatalogIndex(HuntRoadmapService.Nodes, legacy));
-            }
-
             Save();
         }
 
@@ -127,7 +133,8 @@ namespace Game.Unity
             PlayerPrefs.Save();
         }
 
-        public static bool AllUnlocked => Monetization.IsOwned(HuntEntitlements.AllLevels);
+        public static bool AllUnlocked =>
+            Nixin.Game.Core.DebugConfig.UnlockAllLevels || Monetization.IsOwned(HuntEntitlements.AllLevels);
 
         public static bool IsUnlocked(HuntNode node) =>
             node != null && (node.Index <= State.HighestUnlocked || AllUnlocked);

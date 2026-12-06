@@ -1,4 +1,5 @@
 using System;
+using Game.Core;
 using Nixin.Game.Core;
 using Nixin.Monetization;
 
@@ -8,17 +9,19 @@ namespace Game.Unity
     /// presenter) so it can offer a coins option and a Shop link.</summary>
     public static class HuntJams
     {
-        /// <summary>No hints left. onGranted = a hint was obtained and should be used now.
-        /// onClosed = player backed out (resume play).</summary>
-        public static void OutOfHints(Action onGranted, Action onClosed = null)
+        /// <summary>No stock and not enough coins for a powerup. onGranted = a use was obtained (ad) and
+        /// should be applied now - the caller re-checks the level is still running. onClosed = backed out.</summary>
+        public static void OutOfHints(HuntHintKind kind, int coinPrice, Action onGranted, Action onClosed = null)
         {
+            var name = HuntHints.Name(kind, HuntWallet.Tuning);
             HuntPopups.Jam(new HuntJamPayload
             {
-                Currency = HuntCurrencies.Hints,
-                Title = "Out of Hints!",
-                Message = "Grab a hint and keep hunting.",
+                Currency = HuntHintStock.Currency(kind),
+                Hint = kind,
+                Title = "Out of " + Title(name) + "!",
+                Message = "Costs " + coinPrice + " coins here. Watch a video for a free one, or grab a pack.",
                 AdAvailable = Monetization.IsAvailable(HuntPlacements.HintAd),
-                AdLabel = "FREE HINT",
+                AdLabel = "FREE " + name,
                 OnAd = () => Monetization.Request(HuntPlacements.HintAd, granted =>
                 {
                     if (granted) onGranted?.Invoke();
@@ -28,6 +31,9 @@ namespace Game.Unity
                 OnClose = onClosed
             });
         }
+
+        static string Title(string upper) =>
+            upper.Length <= 1 ? upper : upper[0] + upper.Substring(1).ToLowerInvariant();
 
         /// <summary>Not enough coins for `needed`. onResolved = player now has more coins.</summary>
         public static void NotEnoughCoins(int needed, Action onResolved, Action onClosed = null)

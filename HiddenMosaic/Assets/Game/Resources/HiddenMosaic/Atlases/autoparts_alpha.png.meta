@@ -1,0 +1,2443 @@
+fileFormatVersion: 2
+guid: a3c271c730b446bd96f4a9b6f45f2bc1
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: autoparts_000
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 812
+        width: 102
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f185efd5dc114eddbd13ea2beaf1a173
+      internalID: -6748290936782200991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_001
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 813
+        width: 103
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ce96e63e15441acb7294c2e8917c6ff
+      internalID: -4495755132089818374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_002
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 813
+        width: 105
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1df403e18ed74b65890b219f223b36f0
+      internalID: 9007638211447119532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_003
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 821
+        width: 111
+        height: 70
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aff5680255d24a5bb27d36cafd1119aa
+      internalID: 2631839834925764372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_004
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 808
+        width: 115
+        height: 98
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45065aa06e424fcdb4af3f0ce76a2d2c
+      internalID: -4871428872571586673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_005
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 820
+        width: 107
+        height: 74
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8901f19574324312b3d06834332eea79
+      internalID: -3976624431103292721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_006
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 810
+        width: 112
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb2a449559aa4e199642ad88aadc5fa3
+      internalID: 1549465088452985817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_007
+      rect:
+        serializedVersion: 2
+        x: 1018
+        y: 819
+        width: 92
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aae043b4cbc84fc7a0e0c223ec5b7392
+      internalID: -386012419905375120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_008
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 814
+        width: 95
+        height: 83
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c39d47aeb3744734af10b6e6d73e380d
+      internalID: -1294317790442536171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_009
+      rect:
+        serializedVersion: 2
+        x: 1237
+        y: 813
+        width: 104
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b8bda0b3b214ceab322e3510bdc0740
+      internalID: -7972134465931333260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_010
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 807
+        width: 96
+        height: 99
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1ea61d83b3e4a13b7237c23da8d3f7e
+      internalID: -6141278680329139639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_011
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 812
+        width: 87
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b84a8bb21a344a6dbef9b1a460daef39
+      internalID: -654228456289739914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_012
+      rect:
+        serializedVersion: 2
+        x: 1572
+        y: 806
+        width: 86
+        height: 103
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42ec330aba884efd9062d07c7ebbc05e
+      internalID: -4839928987860508084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_013
+      rect:
+        serializedVersion: 2
+        x: 1674
+        y: 818
+        width: 95
+        height: 77
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72301df1aab9424ab97702bd409c11be
+      internalID: 414591909294015800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_014
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 702
+        width: 96
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db948a2c4cc94b33baf2384699cc9152
+      internalID: 1592944979826653950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_015
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 709
+        width: 98
+        height: 85
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b816fb2708eb4badb88ad39694816750
+      internalID: -2823435065979057134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_016
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 725
+        width: 105
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c973e01dffd94d5d974aa22d02f8aefb
+      internalID: -2552664398940647810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_017
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 706
+        width: 86
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e79ebc75baa47c2afc397fb0e8a38ef
+      internalID: 6363229899801850795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_018
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 704
+        width: 57
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f05b028345724fd8a8a239b684512d9d
+      internalID: 1978803572016515907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_019
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 703
+        width: 100
+        height: 102
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d75701131bc0401ab2c3dcfdfd0e9064
+      internalID: 4565336818109653622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_020
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 707
+        width: 90
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bca1fc00b79c4b9a90a6163b06bfcc50
+      internalID: -3330096582762034737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_021
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 697
+        width: 89
+        height: 103
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e119cd884b949998fd0b80baf54fb44
+      internalID: -8262244656664513643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_022
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 710
+        width: 101
+        height: 84
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c2ae5575b7549d5a40443ceb1920a1e
+      internalID: 8456918463126030427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_023
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 704
+        width: 82
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7bd06d355d445649adc4686d79b9023
+      internalID: 8282307645260372903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_024
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 705
+        width: 105
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9b071154b8443ba9fdc743589d5d146
+      internalID: -8454608023580065952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_025
+      rect:
+        serializedVersion: 2
+        x: 1291
+        y: 708
+        width: 87
+        height: 85
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f77bee5e46ee47089cb24ffec162eff9
+      internalID: -4415137106154293112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_026
+      rect:
+        serializedVersion: 2
+        x: 1394
+        y: 706
+        width: 95
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 219b303dc2474165a9f0171718519801
+      internalID: 7698248826622034400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_027
+      rect:
+        serializedVersion: 2
+        x: 1506
+        y: 706
+        width: 79
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7859104183dd4321ad7a088838bfec44
+      internalID: 920763744690195082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_028
+      rect:
+        serializedVersion: 2
+        x: 1603
+        y: 709
+        width: 89
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71a61a1cacb34a11bbcf7ff3f66c5b2f
+      internalID: -8499010132271931579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_029
+      rect:
+        serializedVersion: 2
+        x: 1709
+        y: 708
+        width: 99
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f1ab5aa27454e5eb9efac266635d6a7
+      internalID: 8398709576159741193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_030
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 609
+        width: 90
+        height: 82
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fdb7761606f4861941e2698cbb3abd3
+      internalID: -7431872930143402255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_031
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 605
+        width: 91
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0640086b3764124ab3ff6014b611625
+      internalID: 2288221319474101994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_032
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 606
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c595b3a7698947d4b560b30fa33e0c28
+      internalID: -6407040077778395144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_033
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 605
+        width: 104
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d63b93f5ccb45f1843343ade1fb218b
+      internalID: 3606096175197599039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_034
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 605
+        width: 85
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cb8ce3f96064fdd8215e93eca7ea6b9
+      internalID: 6669728515970545122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_035
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 606
+        width: 100
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 060f9272275543578ef1bc89bc4f6ace
+      internalID: -3873886238148441963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_036
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 609
+        width: 109
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a42c5622ecb0443e85e1ac42ac1648e4
+      internalID: 1283755203068136919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_037
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 601
+        width: 101
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c8dcb66b8e943c590f3b7b2f00c7c5e
+      internalID: 8032555503878634510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_038
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 601
+        width: 68
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f5f320bbd80417398b0bdb6e650200f
+      internalID: 3367061190827833822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_039
+      rect:
+        serializedVersion: 2
+        x: 1237
+        y: 612
+        width: 110
+        height: 74
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 667c7cab8328439d9c2664ac39ca58c1
+      internalID: -4915729484889063765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_040
+      rect:
+        serializedVersion: 2
+        x: 1363
+        y: 600
+        width: 85
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2c7cc7f04224e538c6436d82cad81ce
+      internalID: -4533385461870005197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_041
+      rect:
+        serializedVersion: 2
+        x: 1465
+        y: 601
+        width: 102
+        height: 102
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 035719e9a6f74c778eb3637bab3d7816
+      internalID: -788699553816303990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_042
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 604
+        width: 72
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ad9ea0360504bfa9e06e81179ca5407
+      internalID: 6309365825487356936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_043
+      rect:
+        serializedVersion: 2
+        x: 1673
+        y: 601
+        width: 113
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25715497de6a4cba813e3e8c281e1388
+      internalID: -9062465290381366033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_044
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 497
+        width: 101
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 076a76487aba4441af88c4d04292a468
+      internalID: -1039379477254071898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_045
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 398
+        width: 104
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71dee7aa3f5345a2ac0ffe20ed4f993e
+      internalID: -1914229769082558197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_046
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 500
+        width: 107
+        height: 90
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dd5aeda559442e6945d68169547d7c5
+      internalID: 768807752531321500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_047
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 391
+        width: 104
+        height: 99
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a118095430ad4a9c993ee954f71203a8
+      internalID: 7964140679327740177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_048
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 506
+        width: 111
+        height: 81
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9d37947b15d4e7b89ea4842b7dcf2ac
+      internalID: -8948947875753101459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_049
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 392
+        width: 101
+        height: 98
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17d6b57f01974480890a4d675622e699
+      internalID: -7922046403709530436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_050
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 493
+        width: 60
+        height: 105
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b05b39585dad4a22a52e1dab95c37fc5
+      internalID: 558376246954791907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_051
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 393
+        width: 83
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a43f2f86d68c4031a14ecf74820b6f4a
+      internalID: -8958240099128440100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_052
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 513
+        width: 97
+        height: 71
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb9d771562be44e39bbf7591bac00f0c
+      internalID: -7018000504141485625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_053
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 500
+        width: 92
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b910845e454e416a92fbc36f4f3eee67
+      internalID: 1751695286830323480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_054
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 390
+        width: 88
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5575d583c5154140bff3b57fd1c16d85
+      internalID: 3862998073784420801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_055
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 506
+        width: 93
+        height: 81
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e7cf72369847deab8edfd248fd015d
+      internalID: -2162919232338795809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_056
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 495
+        width: 103
+        height: 102
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afa7bfd55771471dbc625a6213e93758
+      internalID: -5100975581757862225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_057
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 498
+        width: 82
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eba02354f6194f4f9cb017acea72576e
+      internalID: -1123492945463092067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_058
+      rect:
+        serializedVersion: 2
+        x: 1049
+        y: 395
+        width: 106
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb9d812e62644415a0ed1eb4005fadc2
+      internalID: -3546965273489304646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_059
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 501
+        width: 101
+        height: 94
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aea18ccef15423aad6e68e3564f2d2a
+      internalID: -6033220939283845001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_060
+      rect:
+        serializedVersion: 2
+        x: 1244
+        y: 497
+        width: 94
+        height: 94
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c6ad1b38039416dab96534df18c8578
+      internalID: 4454857829503535786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_061
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 495
+        width: 81
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c5177b93a0e43a6909156cd06d9c3d3
+      internalID: -635474960474741989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_062
+      rect:
+        serializedVersion: 2
+        x: 1453
+        y: 496
+        width: 103
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bc7ef0ae0ba4b14ac359aff335a85ef
+      internalID: 8486741891404961416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_063
+      rect:
+        serializedVersion: 2
+        x: 1539
+        y: 398
+        width: 115
+        height: 86
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff4aaa8e847e4977861ff14c0efdc505
+      internalID: -1470554294393497008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_064
+      rect:
+        serializedVersion: 2
+        x: 1573
+        y: 508
+        width: 110
+        height: 74
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70a8e643e02e4d2d86577203661c4e56
+      internalID: 1253547793639028045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_065
+      rect:
+        serializedVersion: 2
+        x: 1672
+        y: 396
+        width: 103
+        height: 91
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01f4d13644fc4f9d8aac552a391be65b
+      internalID: 1703750168337661897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_066
+      rect:
+        serializedVersion: 2
+        x: 1700
+        y: 503
+        width: 91
+        height: 85
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fbbcc74c03b4bbda6afc7f9213da908
+      internalID: 1303908427942036654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_067
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 294
+        width: 103
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12b762f4d63f488e9fcc5b96b28a8bc0
+      internalID: 5550687519722599812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_068
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 286
+        width: 109
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1154a59ba8194da9be9d347a62e73f91
+      internalID: 2852881310897096410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_069
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 299
+        width: 90
+        height: 70
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 554b98e1d76c4c94878eec90bf6f9165
+      internalID: 4490807555383412349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_070
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 286
+        width: 86
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a60b986db1d407c9416907ad92e398a
+      internalID: -1383830741891041374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_071
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 286
+        width: 100
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a52e2be77f544121807421a36ee5cdfb
+      internalID: -5788873097871731538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_072
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 399
+        width: 76
+        height: 83
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8d1dcda8b0742fe954c1d9af0de1a81
+      internalID: -9120053684048354357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_073
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 293
+        width: 113
+        height: 82
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62d2c74ec5b445a5b603f3ba9a73a06a
+      internalID: 7858353609446175752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_074
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 402
+        width: 108
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3d28acd15ff46249e7ccc5670c7a08a
+      internalID: 8712927286543093904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_075
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 293
+        width: 107
+        height: 82
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59d150415e8e47a692de57686a6bcbee
+      internalID: -3717182149242992869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_076
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 410
+        width: 106
+        height: 62
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9da122922f6a424d8b3ab846d4460fc6
+      internalID: 4391870521867733916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_077
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 284
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dc83e592a934235bc04a7b2f57df3e8
+      internalID: 67247933253646379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_078
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 290
+        width: 108
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 894b04ad64b7451593d1a39ab59a7768
+      internalID: -6892314076111108483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_079
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 399
+        width: 104
+        height: 84
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68a47dd99f34466abd130796957d997f
+      internalID: -7131967748077735766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_080
+      rect:
+        serializedVersion: 2
+        x: 1205
+        y: 277
+        width: 100
+        height: 113
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 806fd1661e334bbb9d7cde358fb72852
+      internalID: -5048691760485961186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_081
+      rect:
+        serializedVersion: 2
+        x: 1292
+        y: 406
+        width: 111
+        height: 69
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f3acd7794194ea383ec9b9d920fad10
+      internalID: -4722908221371408510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_082
+      rect:
+        serializedVersion: 2
+        x: 1321
+        y: 287
+        width: 98
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 510ec2da44054de9b3bf014300d6ab45
+      internalID: 1301135237535683430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_083
+      rect:
+        serializedVersion: 2
+        x: 1418
+        y: 405
+        width: 108
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8243ced2e4bc434d8bff2c3a0f9d046b
+      internalID: -1421846832685709532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_084
+      rect:
+        serializedVersion: 2
+        x: 1435
+        y: 288
+        width: 114
+        height: 91
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30e1bf87c83f4674b4390618a0feb7ed
+      internalID: 8856063451515791069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_085
+      rect:
+        serializedVersion: 2
+        x: 1563
+        y: 283
+        width: 101
+        height: 98
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1b1bf8c126444ffbae6d82241b494be
+      internalID: -8700661843858107993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_086
+      rect:
+        serializedVersion: 2
+        x: 1682
+        y: 284
+        width: 105
+        height: 103
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00db9cb7070d4e6496fa09c34493e995
+      internalID: -5843632884746293848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_087
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 176
+        width: 65
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2553104acd7d4ef2b0e09de9e22545f2
+      internalID: 328180170433891715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_088
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 176
+        width: 101
+        height: 98
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca64712ac7714dfcacb818d72621f1ca
+      internalID: -263330789587391422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_089
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 176
+        width: 94
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e48f4223de948939cb82006f9fedc90
+      internalID: -1908776380343550549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_090
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 172
+        width: 101
+        height: 106
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24bab9f4482c41d4bddf4dcddf0b5664
+      internalID: -6621883818886921391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_091
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 177
+        width: 110
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2234cac8ee344b8b6f4bc65da1706da
+      internalID: -7513169402898324123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_092
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 182
+        width: 113
+        height: 85
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7326b7aa8cb840a2bf00f52dd9158439
+      internalID: -2159891007975051402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_093
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 175
+        width: 103
+        height: 99
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d1bc52666b94eeab181503970afc498
+      internalID: 4640886493998113825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_094
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 173
+        width: 102
+        height: 102
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca19b80a25b74a5282ea2b0b90958378
+      internalID: 1088002800884377183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_095
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 178
+        width: 93
+        height: 94
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85f2f39811264edcb7a293ab6157f7d5
+      internalID: 4606753518959274142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_096
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 175
+        width: 108
+        height: 98
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 211a2473d02e468d96621c02338e53a5
+      internalID: -3225876033729081351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_097
+      rect:
+        serializedVersion: 2
+        x: 1290
+        y: 189
+        width: 113
+        height: 70
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2a29c7482ec404b8ac9fdd2b84fbc82
+      internalID: 7850835772068197319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_098
+      rect:
+        serializedVersion: 2
+        x: 1420
+        y: 175
+        width: 111
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0bb61917dcd497f8ac863c55077c1e1
+      internalID: -8665644306807570899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: autoparts_099
+      rect:
+        serializedVersion: 2
+        x: 1678
+        y: 185
+        width: 106
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7b69d288f504ca992b6fc6dc363571b
+      internalID: 7380467957150094922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      autoparts_000: -6748290936782200991
+      autoparts_001: -4495755132089818374
+      autoparts_002: 9007638211447119532
+      autoparts_003: 2631839834925764372
+      autoparts_004: -4871428872571586673
+      autoparts_005: -3976624431103292721
+      autoparts_006: 1549465088452985817
+      autoparts_007: -386012419905375120
+      autoparts_008: -1294317790442536171
+      autoparts_009: -7972134465931333260
+      autoparts_010: -6141278680329139639
+      autoparts_011: -654228456289739914
+      autoparts_012: -4839928987860508084
+      autoparts_013: 414591909294015800
+      autoparts_014: 1592944979826653950
+      autoparts_015: -2823435065979057134
+      autoparts_016: -2552664398940647810
+      autoparts_017: 6363229899801850795
+      autoparts_018: 1978803572016515907
+      autoparts_019: 4565336818109653622
+      autoparts_020: -3330096582762034737
+      autoparts_021: -8262244656664513643
+      autoparts_022: 8456918463126030427
+      autoparts_023: 8282307645260372903
+      autoparts_024: -8454608023580065952
+      autoparts_025: -4415137106154293112
+      autoparts_026: 7698248826622034400
+      autoparts_027: 920763744690195082
+      autoparts_028: -8499010132271931579
+      autoparts_029: 8398709576159741193
+      autoparts_030: -7431872930143402255
+      autoparts_031: 2288221319474101994
+      autoparts_032: -6407040077778395144
+      autoparts_033: 3606096175197599039
+      autoparts_034: 6669728515970545122
+      autoparts_035: -3873886238148441963
+      autoparts_036: 1283755203068136919
+      autoparts_037: 8032555503878634510
+      autoparts_038: 3367061190827833822
+      autoparts_039: -4915729484889063765
+      autoparts_040: -4533385461870005197
+      autoparts_041: -788699553816303990
+      autoparts_042: 6309365825487356936
+      autoparts_043: -9062465290381366033
+      autoparts_044: -1039379477254071898
+      autoparts_045: -1914229769082558197
+      autoparts_046: 768807752531321500
+      autoparts_047: 7964140679327740177
+      autoparts_048: -8948947875753101459
+      autoparts_049: -7922046403709530436
+      autoparts_050: 558376246954791907
+      autoparts_051: -8958240099128440100
+      autoparts_052: -7018000504141485625
+      autoparts_053: 1751695286830323480
+      autoparts_054: 3862998073784420801
+      autoparts_055: -2162919232338795809
+      autoparts_056: -5100975581757862225
+      autoparts_057: -1123492945463092067
+      autoparts_058: -3546965273489304646
+      autoparts_059: -6033220939283845001
+      autoparts_060: 4454857829503535786
+      autoparts_061: -635474960474741989
+      autoparts_062: 8486741891404961416
+      autoparts_063: -1470554294393497008
+      autoparts_064: 1253547793639028045
+      autoparts_065: 1703750168337661897
+      autoparts_066: 1303908427942036654
+      autoparts_067: 5550687519722599812
+      autoparts_068: 2852881310897096410
+      autoparts_069: 4490807555383412349
+      autoparts_070: -1383830741891041374
+      autoparts_071: -5788873097871731538
+      autoparts_072: -9120053684048354357
+      autoparts_073: 7858353609446175752
+      autoparts_074: 8712927286543093904
+      autoparts_075: -3717182149242992869
+      autoparts_076: 4391870521867733916
+      autoparts_077: 67247933253646379
+      autoparts_078: -6892314076111108483
+      autoparts_079: -7131967748077735766
+      autoparts_080: -5048691760485961186
+      autoparts_081: -4722908221371408510
+      autoparts_082: 1301135237535683430
+      autoparts_083: -1421846832685709532
+      autoparts_084: 8856063451515791069
+      autoparts_085: -8700661843858107993
+      autoparts_086: -5843632884746293848
+      autoparts_087: 328180170433891715
+      autoparts_088: -263330789587391422
+      autoparts_089: -1908776380343550549
+      autoparts_090: -6621883818886921391
+      autoparts_091: -7513169402898324123
+      autoparts_092: -2159891007975051402
+      autoparts_093: 4640886493998113825
+      autoparts_094: 1088002800884377183
+      autoparts_095: 4606753518959274142
+      autoparts_096: -3225876033729081351
+      autoparts_097: 7850835772068197319
+      autoparts_098: -8665644306807570899
+      autoparts_099: 7380467957150094922
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -69,6 +69,14 @@ namespace Game.Unity
         public static Sprite GlyphRadar => _glyphRadar != null ? _glyphRadar : (_glyphRadar = BuildGlyph("HuntGlyphRadar", RadarCoverage));
         public static Sprite GlyphHourglass => _glyphHourglass != null ? _glyphHourglass : (_glyphHourglass = BuildGlyph("HuntGlyphHourglass", HourglassCoverage));
 
+        public static Sprite GlyphMagnifier => _glyphMagnifier != null ? _glyphMagnifier : (_glyphMagnifier = BuildGlyph("HuntGlyphMagnifier", MagnifierCoverage));
+        public static Sprite GlyphSnowflake => _glyphSnowflake != null ? _glyphSnowflake : (_glyphSnowflake = BuildGlyph("HuntGlyphSnowflake", SnowflakeCoverage));
+        /// <summary>Padlock (locked powerup slot).</summary>
+        public static Sprite GlyphLock => _glyphLock != null ? _glyphLock : (_glyphLock = BuildGlyph("HuntGlyphLock", LockCoverage));
+        /// <summary>Solid triangle pointing up (off-screen spotlight arrow; rotate to aim).</summary>
+        public static Sprite GlyphArrow => _glyphArrow != null ? _glyphArrow : (_glyphArrow = BuildGlyph("HuntGlyphArrow", ArrowCoverage));
+        static Sprite _glyphMagnifier, _glyphSnowflake, _glyphLock, _glyphArrow;
+
         public static Sprite GlyphClock => _glyphClock != null ? _glyphClock : (_glyphClock = BuildGlyph("HuntGlyphClock", ClockCoverage));
 
         public static Sprite White
@@ -526,6 +534,74 @@ namespace Game.Unity
             if (y < -0.18f && y > -0.40f && Mathf.Abs(x) < (y + 0.40f) * 0.8f)
                 a = Mathf.Max(a, 0.7f);
             return a;
+        }
+
+        static float MagnifierCoverage(float x, float y, float aa)
+        {
+            var cx = x + 0.08f;
+            var cy = y - 0.08f;
+            var r = Mathf.Sqrt(cx * cx + cy * cy);
+            var a = Line(Mathf.Abs(r - 0.24f), Stroke * 0.5f, aa);
+            a = Mathf.Max(a, Line(SegDist(x, y, 0.10f, -0.10f, 0.40f, -0.40f), Stroke * 0.75f, aa));
+            // glint
+            a = Mathf.Max(a, Line(Mathf.Abs(r - 0.14f), Stroke * 0.3f, aa) * (cx < -0.03f && cy > 0.03f ? 1f : 0f));
+            return a;
+        }
+
+        static float SnowflakeCoverage(float x, float y, float aa)
+        {
+            var half = Stroke * 0.42f;
+            var a = 0f;
+            for (var i = 0; i < 3; i++)
+            {
+                var ang = i * Mathf.PI / 3f + Mathf.PI * 0.5f;
+                var dx = Mathf.Cos(ang) * 0.44f;
+                var dy = Mathf.Sin(ang) * 0.44f;
+                a = Mathf.Max(a, Line(SegDist(x, y, -dx, -dy, dx, dy), half, aa));
+            }
+
+            for (var i = 0; i < 6; i++)
+            {
+                var ang = i * Mathf.PI / 3f + Mathf.PI * 0.5f;
+                var bx = Mathf.Cos(ang) * 0.28f;
+                var by = Mathf.Sin(ang) * 0.28f;
+                for (var s = -1; s <= 1; s += 2)
+                {
+                    var b = ang + s * 0.75f;
+                    a = Mathf.Max(a, Line(SegDist(x, y, bx, by, bx + Mathf.Cos(b) * 0.13f, by + Mathf.Sin(b) * 0.13f), half, aa));
+                }
+            }
+
+            return a;
+        }
+
+        static float LockCoverage(float x, float y, float aa)
+        {
+            var a = 0f;
+            // body
+            if (Mathf.Abs(x) < 0.27f && y > -0.40f && y < 0.02f)
+                a = 1f;
+            // shackle
+            var sy = y - 0.04f;
+            if (sy >= 0f)
+            {
+                var r = Mathf.Sqrt(x * x + sy * sy);
+                a = Mathf.Max(a, Line(Mathf.Abs(r - 0.17f), Stroke * 0.5f, aa));
+            }
+
+            // keyhole
+            if (Mathf.Sqrt(x * x + (y + 0.14f) * (y + 0.14f)) < 0.055f || (Mathf.Abs(x) < 0.025f && y < -0.14f && y > -0.28f))
+                a = 0f;
+            return a;
+        }
+
+        static float ArrowCoverage(float x, float y, float aa)
+        {
+            // triangle: apex (0, 0.42), base (-0.36,-0.30)..(0.36,-0.30)
+            if (y < -0.30f || y > 0.42f)
+                return 0f;
+            var halfW = 0.36f * (0.42f - y) / 0.72f;
+            return Mathf.Clamp01((halfW - Mathf.Abs(x)) / aa + 0.5f);
         }
 
         static Sprite BuildGlyph(string name, System.Func<float, float, float, float> coverage)

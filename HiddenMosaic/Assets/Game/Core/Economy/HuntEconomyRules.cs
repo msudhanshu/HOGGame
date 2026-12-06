@@ -15,7 +15,6 @@ namespace Game.Core
         public float Star2TimeFrac = 0.25f;
         /// <summary>Photo hunt payout at 1 star (scaled by the star multipliers like a mosaic win).</summary>
         public int ChapterChest = 40;
-        public int HintCoinCost = 50;
         /// <summary>Coin entry fee for a photo hunt: base + perToughness * toughness (1-5).</summary>
         public int PhotoFeeBase = 50;
         public int PhotoFeePerToughness = 15;
@@ -24,16 +23,30 @@ namespace Game.Core
         public float ContinueSeconds = 30f;
         /// <summary>Seconds the rewarded-video continue adds.</summary>
         public float AdContinueSeconds = 20f;
-        /// <summary>Coin price of one hint use when the stock is empty.</summary>
-        public int HintPriceLockOn = 60;
-        public int HintPricePeek = 50;
-        public int HintPriceRadar = 120;
-        public int HintPriceFreeze = 40;
-        public float PeekSeconds = 2f;
-        public float RadarSeconds = 4f;
-        public float FreezeSeconds = 15f;
-        /// <summary>Free uses of Peek / Radar / +time granted once (Lock-on keeps StartHints).</summary>
-        public int StarterOtherHints = 1;
+        /// <summary>Powerup coin price when the stock is empty: base + perT * level toughness (1-5).</summary>
+        public int FreezeBase = 15;
+        public int FreezePerT = 5;
+        public int WideLensBase = 20;
+        public int WideLensPerT = 5;
+        public int SpotlightBase = 25;
+        public int SpotlightPerT = 10;
+        public int RadarBase = 35;
+        public int RadarPerT = 10;
+        /// <summary>Seconds the clock stops for.</summary>
+        public float FreezeSeconds = 10f;
+        public float WideLensSeconds = 10f;
+        /// <summary>Lens radius multiplier while Wide Lens runs.</summary>
+        public float WideLensScale = 1.6f;
+        public float RadarSeconds = 6f;
+        /// <summary>Radar zone radius as a multiple of the lens radius.</summary>
+        public float RadarZoneScale = 1.4f;
+        /// <summary>1-based level number at which each powerup unlocks.</summary>
+        public int UnlockFreeze = 1;
+        public int UnlockSpotlight = 3;
+        public int UnlockWideLens = 6;
+        public int UnlockRadar = 10;
+        /// <summary>Free uses granted once when a powerup unlocks.</summary>
+        public int UnlockGift = 2;
     }
 
     public static class HuntEconomyRules

@@ -4,7 +4,7 @@
   "background_color": "#000000",
   "width": 1024.0,
   "height": 1024.0,
-  "atlas": "animal-faces.atlas.json,forest-faces.atlas.json,outline-animals.atlas.json,pets.atlas.json,sea.atlas.json",
+  "atlas": "animal-faces.atlas.json,forest-faces.atlas.json,outline-animals.atlas.json,pets.atlas.json,sea.atlas.json,farm.atlas.json,autoparts.atlas.json,garage.atlas.json",
   "items": [
     {
       "name": "star",

@@ -413,6 +413,44 @@ namespace Game.Unity
             return g != null ? g : go.AddComponent<CanvasGroup>();
         }
 
+        /// <summary>Level-map backdrop: big off-screen dials and a clock face drifting behind the path, plus motes.</summary>
+        public static void TimeBackdrop(Transform parent)
+        {
+            var layer = Stretch(Rect("TimeBackdrop", parent));
+            layer.SetAsFirstSibling();
+
+            var glow = Image(layer, "Glow", HuntUiSprites.Radial, HuntUiTheme.WithAlpha(T.bgGlow, 0.45f));
+            Place(glow.rectTransform, new Vector2(0.5f, 0.35f), new Vector2(2200f, 2200f));
+
+            void Dial(string name, Vector2 anchor, float size, Color tint, float dps)
+            {
+                var d = Image(layer, name, HuntUiSprites.Dial, tint);
+                Place(d.rectTransform, anchor, new Vector2(size, size));
+                d.gameObject.AddComponent<HuntSpin>().degreesPerSecond = dps;
+            }
+
+            Dial("DialA", new Vector2(0.05f, 0.82f), 1300f, HuntUiTheme.WithAlpha(T.glow, 0.22f), 2.5f);
+            Dial("DialB", new Vector2(0.98f, 0.45f), 1000f, HuntUiTheme.WithAlpha(T.accent, 0.2f), -4f);
+            Dial("DialC", new Vector2(0.1f, 0.08f), 900f, HuntUiTheme.WithAlpha(T.glow, 0.18f), -3f);
+
+            var clock = Image(layer, "Clock", HuntUiSprites.GlyphClock, HuntUiTheme.WithAlpha(T.accent, 0.1f));
+            Place(clock.rectTransform, new Vector2(0.85f, 0.14f), new Vector2(380f, 380f));
+            var hourglass = Image(layer, "Hourglass", HuntUiSprites.GlyphHourglass, HuntUiTheme.WithAlpha(T.glow, 0.1f));
+            Place(hourglass.rectTransform, new Vector2(0.12f, 0.55f), new Vector2(260f, 260f));
+            hourglass.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 14f);
+
+            for (var i = 0; i < 18; i++)
+            {
+                var size = UnityEngine.Random.Range(8f, 20f);
+                var mote = Image(layer, "Mote", HuntUiSprites.SoftCircle,
+                    HuntUiTheme.WithAlpha(i % 4 == 0 ? T.accent : T.glow, UnityEngine.Random.Range(0.2f, 0.5f)));
+                Place(mote.rectTransform, new Vector2(UnityEngine.Random.value, UnityEngine.Random.value), new Vector2(size, size));
+                var bob = mote.gameObject.AddComponent<HuntFloatBob>();
+                bob.amplitude = UnityEngine.Random.Range(20f, 60f);
+                bob.speed = UnityEngine.Random.Range(0.25f, 0.7f);
+            }
+        }
+
         /// <summary>Time-machine backdrop: two slowly counter-rotating dials plus drifting energy motes.</summary>
         public static void FloatingTiles(Transform parent, int count = 14, Vector2 centre = default)
         {

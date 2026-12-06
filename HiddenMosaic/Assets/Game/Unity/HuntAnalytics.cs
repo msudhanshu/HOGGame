@@ -94,11 +94,11 @@ namespace Game.Unity
                 { AnalyticsParams.LevelId, levelId }, { "method", method }, { "continue_index", continueIndex },
             });
 
-        /// <summary>kind: LockOn | Peek | Radar | FreezeTime.</summary>
-        public static void HintUsed(string levelId, string kind)
+        /// <summary>kind: LockOn | WideLens | Radar | FreezeTime. source: stock | coins | ad | boost.</summary>
+        public static void HintUsed(string levelId, string kind, string source, int toughness)
             => GameServices.Analytics.Track(HintUsedEvent, new Dictionary<string, object>
             {
-                { AnalyticsParams.LevelId, levelId }, { "kind", kind },
+                { AnalyticsParams.LevelId, levelId }, { "kind", kind }, { "source", source }, { "toughness", toughness },
             });
 
         public static void StarsAwarded(string levelId, int stars, bool firstClear)

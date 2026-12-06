@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Game.Core;
@@ -66,6 +67,13 @@ namespace Game.Unity
 
         void Start()
         {
+            // Play scene opened without Home picking a level (fresh launch / editor started here): go Home first.
+            if (HuntLaunchRequest.NodeIndex < 0)
+            {
+                HuntFlow.GoHome();
+                return;
+            }
+
             HuntUiInput.EnsureEventSystem();
 
             HuntRoadmapService.Use(catalogAsset);
@@ -77,6 +85,13 @@ namespace Game.Unity
             var startNode = HuntLaunchRequest.NodeIndex >= 0
                 ? HuntRoadmapService.Node(HuntLaunchRequest.NodeIndex)
                 : HuntSave.CurrentNode;
+            if (startNode != null && startNode.IsMode)
+            {
+                // Circuit / Drift play in their own scenes.
+                HuntFlow.Launch(startNode);
+                return;
+            }
+
             if (startNode == null || (startNode.Kind != HuntNodeKind.Mosaic && !HuntImageHogBridge.HasRevealSet(startNode)))
             {
                 // Scene-based / placeholder image HOGs never load here; HuntFlow routes them through the bridge.
@@ -122,6 +137,7 @@ namespace Game.Unity
         {
             TickScannerKeys();
             TickClock();
+            TickHintEffects();
         }
 
         void LateUpdate()
@@ -143,6 +159,13 @@ namespace Game.Unity
             var overHud = PointerOverHud();
             var glassCenter = glass != null ? glass.GlassWorld : AimSampleWorld(camera);
             var glassRadius = glass != null ? glass.GlassWorldRadius : 0.12f;
+
+            if (HuntBoardCamera.GestureActive)
+            {
+                // Two-finger / mouse pan: no aim, and its release is not a pick.
+                ClearAimHighlight();
+                return;
+            }
 
             if (pointer.press.isPressed && !overHud)
                 SetAimHighlight(FindPickTargetNearGlassCenter(glassCenter, glassRadius));
@@ -168,6 +191,15 @@ namespace Game.Unity
         {
             if (Paused || _preview || _director == null || _director.IsLevelComplete || _timedOut || !_clock.IsRunning)
                 return;
+            if (_freezeLeft > 0f)
+            {
+                // Time Freeze: the clock holds; the freeze itself counts down.
+                _freezeLeft -= Time.deltaTime;
+                if (_freezeLeft <= 0f)
+                    EndFreeze();
+                return;
+            }
+
             _clock.Tick(Time.deltaTime);
             if (hud != null)
             {
@@ -200,6 +232,7 @@ namespace Game.Unity
             _timedOut = true;
             _clock.Stop();
             ClearAimHighlight();
+            StopHintEffects();
             PlayClip(NixinAudio.Fail);
             _levelEnded = true;
             var session = _director.Session;
@@ -218,7 +251,7 @@ namespace Game.Unity
             if (!_timedOut || _director == null)
                 return;
             var t = HuntWallet.Tuning;
-            var cost = HuntEconomyRules.ContinueCost(_continues, t);
+            var cost = HuntDebugConfig.FreePlay ? 0 : HuntEconomyRules.ContinueCost(_continues, t);
             var session = _director.Session;
             HuntPopups.Fail(new HuntFailPayload
             {
@@ -319,63 +352,116 @@ namespace Game.Unity
             LoadLevel(_director.Current, _currentLevelIndex);
         }
 
-        Coroutine _peek;
-        Coroutine _radarBanner;
+        // ───────────── Powerups ─────────────
+        // Time Freeze / Wide Lens / Radar run on timers ticked in Update under the same pause gate as the
+        // clock; Spotlight lasts until its target is found or the wave changes.
 
-        /// <summary>A dock button was pressed. Uses stock first, then the coin price, then the out-of-hints jam.</summary>
+        float _freezeLeft;
+        float _lensLeft;
+        float _radarLeft;
+        string _spotName;
+
+        int Toughness => _currentDef != null ? HuntHints.ClampToughness(_currentDef.Toughness) : 1;
+
+        /// <summary>A powerup can act on the board right now (ignores popups - the ad callback runs after one).</summary>
+        bool CanApplyHint =>
+            !_preview && _director != null && _director.Session != null && !_director.IsLevelComplete
+            && !_timedOut && !_levelEnded && _director.Session.Remaining != null && _director.Session.Remaining.Count > 0;
+
+        bool IsHintRunning(HuntHintKind kind)
+        {
+            switch (kind)
+            {
+                case HuntHintKind.FreezeTime: return _freezeLeft > 0f;
+                case HuntHintKind.WideLens: return _lensLeft > 0f;
+                case HuntHintKind.Radar: return _radarLeft > 0f;
+                default: return _spotName != null;
+            }
+        }
+
+        /// <summary>A dock button was pressed: locked / already running are refused (nothing is spent);
+        /// otherwise stock first, then the toughness coin price, then the out-of-stock jam (ad / shop).</summary>
         void OnHintRequested(HuntHintKind kind)
         {
-            if (Paused || _director == null || _director.Session == null || _director.IsLevelComplete || _timedOut || _preview)
+            if (Paused || !CanApplyHint)
                 return;
-            if (_director.Session.Remaining == null || _director.Session.Remaining.Count == 0)
+            if (!HuntHintStock.IsUnlocked(kind))
+            {
+                HuntToast.Show(HuntHints.Name(kind, HuntWallet.Tuning) + " unlocks at Level " + HuntHintStock.UnlockLevel(kind));
+                HuntAudio.Sfx(NixinAudio.Error);
                 return;
+            }
+
+            if (IsHintRunning(kind))
+            {
+                HuntToast.Show(HuntHints.Name(kind, HuntWallet.Tuning) + " is already active");
+                return;
+            }
 
             if (HuntHintStock.TryUseStock(kind))
             {
-                ApplyHint(kind);
+                ApplyHint(kind, "stock");
                 return;
             }
 
-            var price = HuntHintStock.Price(kind);
+            var price = HuntHintStock.Price(kind, Toughness);
             if (HuntWallet.CanAfford(HuntCurrencies.Coins, price))
             {
-                if (HuntHintStock.TryBuyUse(kind))
-                    ApplyHint(kind);
+                if (HuntHintStock.TryBuyUse(kind, Toughness))
+                    ApplyHint(kind, "coins");
                 return;
             }
 
-            if (kind == HuntHintKind.LockOn)
-                HuntJams.OutOfHints(() => ApplyHint(kind));
-            else
-                HuntJams.NotEnoughCoins(price, null);
+            HuntJams.OutOfHints(kind, price, () =>
+            {
+                if (CanApplyHint && !IsHintRunning(kind))
+                    ApplyHint(kind, "ad");
+            });
         }
 
-        void ApplyHint(HuntHintKind kind)
+        /// <summary>source: stock | coins | ad | boost. Only in-level uses (not intro boosts) cost the 3-star rating.</summary>
+        void ApplyHint(HuntHintKind kind, string source)
         {
-            _hintsUsed++;
+            if (!CanApplyHint)
+                return;
+            if (source != "boost")
+                _hintsUsed++;
             HuntAudio.Sfx(NixinAudio.Shuffle, 1.3f);
             HuntHaptics.Light();
-            HuntAnalytics.HintUsed(_director.Current.FileName, kind.ToString());
+            HuntAnalytics.HintUsed(_director.Current.FileName, kind.ToString(), source, Toughness);
             var t = HuntWallet.Tuning;
             switch (kind)
             {
                 case HuntHintKind.LockOn:
-                    RevealHint();
+                    StartSpotlight();
                     break;
-                case HuntHintKind.Peek:
-                    if (_peek != null) StopCoroutine(_peek);
-                    _peek = StartCoroutine(PeekRoutine(t.PeekSeconds));
+                case HuntHintKind.WideLens:
+                    _lensLeft = Mathf.Max(0.1f, t.WideLensSeconds);
+                    if (glass != null)
+                        glass.SetLensBoost(Mathf.Max(1f, t.WideLensScale));
+                    if (hud != null)
+                        hud.ShowEffectChip("WIDE LENS  ·  " + Mathf.RoundToInt(t.WideLensSeconds) + "s", HuntHintDock.ColorOf(kind), 1.6f);
                     break;
                 case HuntHintKind.Radar:
-                    RadarPing(t.RadarSeconds);
+                    StartRadar(t);
                     break;
                 case HuntHintKind.FreezeTime:
-                    AddHintTime(t.FreezeSeconds);
+                    _freezeLeft = Mathf.Max(0.1f, t.FreezeSeconds);
+                    if (hud != null)
+                    {
+                        hud.SetTimerFrozen(true);
+                        hud.ShowEffectChip("TIME FROZEN  ·  " + Mathf.RoundToInt(t.FreezeSeconds) + "s", HuntHintDock.ColorOf(kind), 1.6f);
+                    }
                     break;
             }
+
+            RefreshHintRings();
+            if (hud != null)
+                hud.RefreshHints();
         }
 
-        /// <summary>"Take with you" picks from the level intro: paid from stock first, then coins, then used right away.</summary>
+        /// <summary>"Take with you" picks from the level intro: paid from stock first, then coins, then used right away.
+        /// Boosts don't count as hints for the star rating.</summary>
         void ApplyBoosts(List<HuntHintKind> chosen)
         {
             if (chosen == null)
@@ -383,122 +469,227 @@ namespace Game.Unity
             for (var i = 0; i < chosen.Count; i++)
             {
                 var kind = chosen[i];
-                if (!HuntHintStock.TryUseStock(kind) && !HuntHintStock.TryBuyUse(kind))
+                if (!HuntHintStock.IsUnlocked(kind) || IsHintRunning(kind))
                     continue;
-                ApplyHint(kind);
+                if (!HuntHintStock.TryUseStock(kind) && !HuntHintStock.TryBuyUse(kind, Toughness))
+                    continue;
+                ApplyHint(kind, "boost");
             }
 
             if (hud != null)
                 hud.RefreshHints();
         }
 
-        void AddHintTime(float seconds)
+        /// <summary>Counts down the timed powerups. Held by the same pause gate as the clock.</summary>
+        void TickHintEffects()
         {
-            _clock.AddTime(seconds);
-            _lastTickSecond = -1;
+            if (Paused || _preview || _director == null || _levelEnded || _timedOut)
+                return;
+            var dt = Time.deltaTime;
+            var t = HuntWallet.Tuning;
+            if (_lensLeft > 0f)
+            {
+                _lensLeft -= dt;
+                if (_lensLeft <= 0f)
+                    EndWideLens();
+            }
+
+            if (_radarLeft > 0f)
+            {
+                _radarLeft -= dt;
+                if (_radarLeft <= 0f)
+                    EndRadar();
+            }
+
+            // Freeze is ticked by TickClock (it replaces the clock's own tick).
+            RefreshHintRings(t);
+        }
+
+        void RefreshHintRings(HuntEconomyTuning t = null)
+        {
             if (hud == null)
                 return;
-            hud.RefreshTimer(_clock.Remaining, _clock.Remaining <= HuntRemoteConfig.UrgentThreshold, _clock.RemainingFraction);
-            HuntFx.PopText((RectTransform)hud.transform, new Vector2(0f, 200f), "+" + Mathf.RoundToInt(seconds) + "s",
-                HuntUiTheme.Current.success, 110);
+            t = t ?? HuntWallet.Tuning;
+            hud.SetHintRunning(HuntHintKind.FreezeTime, _freezeLeft > 0f ? _freezeLeft / Mathf.Max(0.1f, t.FreezeSeconds) : -1f);
+            hud.SetHintRunning(HuntHintKind.WideLens, _lensLeft > 0f ? _lensLeft / Mathf.Max(0.1f, t.WideLensSeconds) : -1f);
+            hud.SetHintRunning(HuntHintKind.Radar, _radarLeft > 0f ? _radarLeft / Mathf.Max(0.1f, t.RadarSeconds) : -1f);
+            hud.SetHintRunning(HuntHintKind.LockOn, _spotName != null ? 1f : -1f);
         }
 
-        /// <summary>Colour floods the whole board for a moment, then the board drops back to the level's own saturation.</summary>
-        IEnumerator PeekRoutine(float seconds)
+        void EndFreeze()
         {
+            _freezeLeft = 0f;
+            _lastTickSecond = -1;
             if (hud != null)
-                hud.SetActiveHint(HuntHintKind.Peek);
-            MosaicSaturationDriver.SetBaseSaturation(1f);
-            yield return new WaitForSecondsRealtime(seconds);
-            MosaicSaturationDriver.SetBaseSaturation(_boardIsReveal || _currentDef == null ? 0f : _currentDef.BaseSaturation);
-            if (hud != null)
-                hud.SetActiveHint(null);
-            _peek = null;
+                hud.SetTimerFrozen(false);
         }
 
-        void RadarPing(float seconds)
+        void EndWideLens()
+        {
+            _lensLeft = 0f;
+            if (glass != null)
+                glass.SetLensBoost(1f);
+        }
+
+        void EndRadar()
+        {
+            _radarLeft = 0f;
+            if (hud != null)
+                hud.ClearRadar();
+        }
+
+        void EndSpotlight()
+        {
+            _spotName = null;
+            if (hud != null)
+                hud.ClearSpotlight();
+        }
+
+        /// <summary>New level / restart / level end / time-out: drop every running powerup so nothing leaks.</summary>
+        void StopHintEffects()
+        {
+            EndFreeze();
+            _lensLeft = 0f;
+            if (glass != null)
+                glass.SetLensBoost(1f, true);
+            EndRadar();
+            EndSpotlight();
+            if (hud != null)
+            {
+                hud.HideEffectChip();
+                hud.HideBanner();
+            }
+
+            RefreshHintRings();
+        }
+
+        /// <summary>A target was found or the wave changed: retire the markers that pointed at it.</summary>
+        void OnHintTargetFound(string name, bool waveChanged)
+        {
+            if (_spotName != null && (waveChanged || _spotName == name))
+                EndSpotlight();
+            if (hud != null && _radarLeft > 0f)
+            {
+                if (waveChanged)
+                    EndRadar();
+                else
+                    hud.RemoveRadarZone(name);
+            }
+
+            RefreshHintRings();
+        }
+
+        static float WorldExtent(MosaicItemView view)
+        {
+            var renderer = view.GetComponent<Renderer>();
+            if (renderer != null)
+                return Mathf.Max(renderer.bounds.extents.x, renderer.bounds.extents.y);
+            var col = view.GetComponent<Collider2D>();
+            return col != null ? Mathf.Max(col.bounds.extents.x, col.bounds.extents.y) : 0.1f;
+        }
+
+        /// <summary>Spotlight: one current-wave target (on-screen preferred, else pan to it) gets a HUD marker
+        /// that stays until it is found. HUD-drawn, so it shows on fog and photo boards alike.</summary>
+        void StartSpotlight()
+        {
+            var remaining = _director.Session.Remaining;
+            var board = Camera.main != null ? Camera.main.GetComponent<HuntBoardCamera>() : null;
+            var visible = new List<MosaicItemView>();
+            var all = new List<MosaicItemView>();
+            for (var i = 0; i < remaining.Count; i++)
+            {
+                var v = FindViewByName(remaining[i]);
+                if (v == null)
+                    continue;
+                all.Add(v);
+                if (board == null || !board.CanScroll || board.IsVisible(v.transform.position))
+                    visible.Add(v);
+            }
+
+            if (all.Count == 0)
+                return;
+            var pool = visible.Count > 0 ? visible : all;
+            var view = pool[UnityEngine.Random.Range(0, pool.Count)];
+            if (visible.Count == 0 && board != null)
+                board.PanTo(view.transform.position);
+
+            _spotName = view.ItemName;
+            if (hud == null)
+                return;
+            hud.ShowSpotlight(view.transform, WorldExtent(view), Camera.main, glass);
+            hud.HighlightTarget(view.ItemName);
+        }
+
+        /// <summary>Radar: a soft zone per current-wave target, offset so the target is inside but not centred.</summary>
+        void StartRadar(HuntEconomyTuning t)
         {
             var camera = Camera.main;
-            if (hud == null || camera == null || _director.Session == null)
+            if (hud == null || camera == null)
                 return;
-            var positions = new List<Vector3>();
+            var lens = glass != null ? glass.GlassWorldRadius / Mathf.Max(1f, glass.LensBoost) : 0.5f;
+            var names = new List<string>();
+            var centers = new List<Vector3>();
             var remaining = _director.Session.Remaining;
+            var zone = 0f;
             for (var i = 0; i < remaining.Count; i++)
             {
                 var view = FindViewByName(remaining[i]);
-                if (view != null)
-                    positions.Add(view.transform.position);
+                if (view == null)
+                    continue;
+                var radius = Mathf.Max(lens * Mathf.Max(1f, t.RadarZoneScale), WorldExtent(view) * 1.6f);
+                zone = Mathf.Max(zone, radius);
+                var p = view.transform.position;
+                HuntHints.RadarZoneCenter(p.x, p.y, radius, view.ItemName.GetHashCode() ^ (_layoutGeneration * 7919),
+                    out var cx, out var cy);
+                names.Add(view.ItemName);
+                centers.Add(new Vector3(cx, cy, p.z));
             }
 
-            hud.ShowRadar(positions, camera, seconds);
-            hud.ShowBanner("RADAR SWEEP  ·  " + positions.Count + (positions.Count == 1 ? " TARGET" : " TARGETS") + " LOCATED",
-                HuntUiTheme.Current.violet);
-            hud.SetActiveHint(HuntHintKind.Radar);
-            if (_radarBanner != null)
-                StopCoroutine(_radarBanner);
-            _radarBanner = StartCoroutine(EndRadar(seconds));
-        }
-
-        IEnumerator EndRadar(float seconds)
-        {
-            yield return new WaitForSecondsRealtime(seconds);
-            if (hud != null)
-            {
-                hud.HideBanner();
-                hud.SetActiveHint(null);
-            }
-
-            _radarBanner = null;
-        }
-
-        /// <summary>New level / restart: drop any running hint effect so nothing leaks across boards.</summary>
-        void StopHintEffects()
-        {
-            if (_peek != null)
-            {
-                StopCoroutine(_peek);
-                _peek = null;
-            }
-
-            if (_radarBanner != null)
-            {
-                StopCoroutine(_radarBanner);
-                _radarBanner = null;
-            }
-
-            if (hud != null)
-            {
-                hud.ClearRadar();
-                hud.HideBanner();
-                hud.SetActiveHint(null);
-            }
-        }
-
-        void RevealHint()
-        {
-            if (_director == null || _director.Session == null)
+            if (names.Count == 0)
                 return;
-            var remaining = _director.Session.Remaining;
-            if (remaining == null || remaining.Count == 0)
-                return;
-
-            var view = FindViewByName(remaining[0]);
-            if (view == null)
-                return;
-
-            var outline = view.GetComponent<HuntAimOutline>();
-            if (outline == null)
-                outline = view.gameObject.AddComponent<HuntAimOutline>();
-            outline.CaptureBaseScale();
-            StartCoroutine(PulseHint(outline));
+            _radarLeft = Mathf.Max(0.1f, t.RadarSeconds);
+            // The HUD keeps the zones until EndRadar; PlayHost owns the (pausable) timer.
+            hud.ShowRadarZones(names, centers, zone, camera);
+            hud.ShowEffectChip("RADAR  ·  " + names.Count + (names.Count == 1 ? " AREA" : " AREAS"),
+                HuntHintDock.ColorOf(HuntHintKind.Radar), 1.6f);
         }
 
-        static IEnumerator PulseHint(HuntAimOutline outline)
+        /// <summary>After the intro closes: one card per newly unlocked powerup, then pulse its dock slot.</summary>
+        void ShowPendingPowerupUnlocks(Action done)
         {
-            outline.SetAimed(true);
-            yield return new WaitForSeconds(2.5f);
-            if (outline != null)
-                outline.SetAimed(false);
+            var pending = HuntHintStock.PendingCoach();
+            if (pending.Count == 0)
+            {
+                done?.Invoke();
+                return;
+            }
+
+            HuntHintStock.MarkCoached(pending);
+            var gift = HuntWallet.Tuning.UnlockGift;
+            var i = 0;
+            Action next = null;
+            next = () =>
+            {
+                if (i >= pending.Count)
+                {
+                    done?.Invoke();
+                    return;
+                }
+
+                var kind = pending[i++];
+                HuntPopups.PowerupUnlocked(new HuntPowerupUnlockPayload
+                {
+                    Kind = kind,
+                    Gift = gift,
+                    OnClose = () =>
+                    {
+                        if (hud != null)
+                            hud.HighlightHintSlot(kind);
+                        next();
+                    }
+                });
+            };
+            next();
         }
 
         MosaicItemView FindViewByName(string name)
@@ -573,6 +764,7 @@ namespace Game.Unity
             var hudCanvas = hud != null ? hud.GetComponent<Canvas>() : null;
             HuntFindFx.Play(view, camera, hudCanvas, this);
             PlayFindJuice(view, camera);
+            OnHintTargetFound(view.ItemName, _director.WaveIndex != waveBefore);
 
             var elapsed = Time.time - _levelStartTime;
             HuntAnalytics.Found(_director.Current.FileName, view.ItemName, elapsed);
@@ -581,6 +773,7 @@ namespace Game.Unity
                 PlayClip(NixinAudio.Win);
                 _clock.Stop();
                 _levelEnded = true;
+                StopHintEffects();
                 HuntAnalytics.LevelComplete(_director.Current.FileName, _currentLevelIndex,
                     _attemptByLevel[_currentLevelIndex], elapsed, _wrongPicks);
                 if (hud != null)
@@ -699,7 +892,7 @@ namespace Game.Unity
                         done(doubleCoins);
                     });
                 },
-                NextLabel = next == null ? "HOME" : next.Kind == HuntNodeKind.ImageHog ? PhotoLabel(next) : "NEXT",
+                NextLabel = HuntFlow.NextLabel(next),
                 OnNext = () =>
                 {
                     // Rate-us first so it never stacks with the interstitial inside GoToNode.
@@ -708,12 +901,6 @@ namespace Game.Unity
                 },
                 OnHome = ExitToHome
             });
-        }
-
-        static string PhotoLabel(HuntNode node)
-        {
-            var fee = HuntFlow.PhotoFee(node);
-            return fee > 0 ? "PHOTO HUNT  " + fee : "PHOTO HUNT";
         }
 
         void GoToNode(HuntNode next)
@@ -725,8 +912,9 @@ namespace Game.Unity
                 return;
             }
 
-            if (next.Kind == HuntNodeKind.ImageHog)
+            if (next.Kind != HuntNodeKind.Mosaic)
             {
+                // Photo hunts pay their fee via the flow; Circuit / Drift switch scenes.
                 HuntFlow.Launch(next);
                 return;
             }
@@ -865,7 +1053,11 @@ namespace Game.Unity
                 }
 
                 // One-level director for the chapter's reveal scene; mosaics keep the roadmap director.
-                var def = set.ToLevelDef(node.ImageHog);
+                // Later visits of the same image get a new band of smaller objects, a smaller lens and less time.
+                var band = node.VisitCount > 1
+                    ? RevealTargetPicker.VisitBand(set.ToSetDef().Objects, node.Visit, node.VisitCount).Count
+                    : 0;
+                var def = ImageVisitTuning.ForVisit(set.ToLevelDef(node.ImageHog), node.Visit, band);
                 _director = new HuntDirector(new HuntCatalog(new[] { def }));
                 LoadLevel(def, 0);
                 return;
@@ -912,7 +1104,7 @@ namespace Game.Unity
             var fog = !reveal && def.GlassFog;
             glass.SetRevealMode(reveal);
             glass.SetScanner(ResolveScanner(def));
-            MosaicSaturationDriver.SetBaseSaturation(reveal ? 0f : def.BaseSaturation);
+            MosaicSaturationDriver.SetBaseSaturation(reveal ? 0f : def.EffectiveBaseSaturation);
             glass.SetGlassFogMode(fog);
             glass.ApplyRules(def.MemoryFade, def.GlassRadius, def.Zoom);
             if (root != null && cam != null)
@@ -936,8 +1128,10 @@ namespace Game.Unity
 
             _director.BeginLevel(index, names);
             ClearAimHighlight();
+            HuntHintStock.GrantUnlockGifts();
             if (hud != null)
             {
+                hud.SetHintToughness(def.Toughness);
                 hud.SetStampCatalog(_catalog);
                 hud.Bind(_director);
                 hud.RefreshTimer(_clock.Remaining, false, _clock.RemainingFraction);
@@ -975,6 +1169,8 @@ namespace Game.Unity
                 level.LevelId + ":" + def.FileName,
                 _attemptByLevel[index] + def.SprinkleSeed + (_layoutGeneration * 4861));
             level = MosaicHuntSprinklerUnity.Apply(level, _catalog, huntCount, seed, huntSizeScale: def.HuntSizeScale);
+            level = MosaicDecoyFillUnity.Apply(level, _catalog, def.DecoyPercent, def.DecoyTintKeep, 1f, seed * 31 + 7);
+            level = MosaicDecoyFillUnity.Thin(level, _catalog, def.MaxOverlap, def.IconScale);
 
             MosaicAssembler.Assemble(level, _catalog, transform);
             if (def.IconScale > 1.001f || def.IconScale < 0.999f)
@@ -986,7 +1182,7 @@ namespace Game.Unity
             var cam = Camera.main;
             if (hud != null && cam != null)
                 hud.ApplyPlayViewport(cam);
-            MosaicAssembler.FrameCamera(cam, level);
+            FrameBoard(cam, level.Width / MosaicCoords.DefaultPixelsPerUnit, level.Height / MosaicCoords.DefaultPixelsPerUnit, def.BoardFit, def.BoardZoom);
             var background = HuntBackgrounds.Selected;
             if (cam != null)
             {
@@ -996,6 +1192,20 @@ namespace Game.Unity
             names = UniqueNames(level);
             return true;
         }
+
+        /// <summary>Per-level framing + pan (see HuntBoardFit / HuntBoardView).</summary>
+        void FrameBoard(Camera cam, float boardW, float boardH, HuntBoardFit fit, float boardZoom)
+        {
+            var board = HuntBoardCamera.For(cam);
+            if (board == null)
+                return;
+            board.CanPan = CanPanBoard;
+            board.Frame(boardW, boardH, fit, boardZoom);
+            if (hud != null)
+                hud.BindPanArrows(board);
+        }
+
+        bool CanPanBoard() => _director != null && !_preview && !_director.IsLevelComplete && !_timedOut && !Paused;
 
         bool BuildRevealBoard(HuntLevelDef def, out List<string> names)
         {
@@ -1009,9 +1219,42 @@ namespace Game.Unity
             var cam = Camera.main;
             if (hud != null && cam != null)
                 hud.ApplyPlayViewport(cam);
-            RevealLevelBuilder.FrameCamera(cam, built.Set);
-            names = built.Set.ObjectNames();
+            FrameBoard(cam, built.Set.Width / MosaicCoords.DefaultPixelsPerUnit, built.Set.Height / MosaicCoords.DefaultPixelsPerUnit, def.BoardFit, def.BoardZoom);
+
+            // Spread TargetCount (+ small buffer) across the image; leave the rest for other levels /
+            // later attempts that reuse the same day art. Non-picked cutouts stay visible in day but
+            // are not hunt targets (and are hidden as overlay stamps so they don't clutter).
+            if (!_attemptByLevel.TryGetValue(_currentLevelIndex, out var attempt))
+                attempt = 1;
+            var nodeSalt = _node != null ? ImageVisitTuning.StableHash(_node.Id) : 0;
+            var seed = def.SprinkleSeed * 997 + nodeSalt + attempt * 17 + _layoutGeneration;
+            names = _node != null && _node.Kind == HuntNodeKind.ImageHog && _node.VisitCount > 1
+                ? RevealTargetPicker.PickForVisit(built.Set, _node.Visit, _node.VisitCount, def.TargetCount, seed)
+                : RevealTargetPicker.PickForLevel(built.Set, def.TargetCount, seed);
+            ApplyRevealHuntSelection(names);
             return true;
+        }
+
+        /// <summary>Only the picked names stay on the find list; other reveal stamps are deactivated.</summary>
+        void ApplyRevealHuntSelection(List<string> picked)
+        {
+            var keep = new HashSet<string>(picked ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+            var stamps = new RevealStampCatalog();
+            foreach (var view in GetComponentsInChildren<MosaicItemView>(true))
+            {
+                if (view == null || !view.Hunt)
+                    continue;
+                if (keep.Contains(view.ItemName))
+                {
+                    stamps.Add(view.ItemName, view.GetComponent<SpriteRenderer>()?.sprite);
+                    continue;
+                }
+
+                view.Hunt = false;
+                view.gameObject.SetActive(false);
+            }
+
+            _catalog = stamps;
         }
 
         static ScannerStyle ResolveScanner(HuntLevelDef def)
@@ -1062,6 +1305,7 @@ namespace Game.Unity
         void ShowIntro(HuntLevelDef def)
         {
             _introOpen = true;
+            SetBoardHidden(true);
             var payload = HuntFlow.IntroFor(_node, def);
             if (_director != null && _director.Session != null && _catalog != null)
             {
@@ -1073,17 +1317,42 @@ namespace Game.Unity
             payload.OnPlay = () =>
             {
                 _introOpen = false;
+                SetBoardHidden(false);
                 _levelStartTime = Time.time;
                 if (hud != null)
                     hud.PopIcons();
-                ApplyBoosts(payload.ChosenBoosts);
+                var boosts = payload.ChosenBoosts;
+                ShowPendingPowerupUnlocks(() => ApplyBoosts(boosts));
             };
             payload.OnHome = () =>
             {
+                // Leave board + HUD hidden: the scene swap to Home is not instant and must not flash the arena.
                 _introOpen = false;
                 ExitToHome();
             };
             HuntPopups.LevelIntro(payload);
+        }
+
+        int _boardCullMask = -1;
+
+        /// <summary>The arena stays unrendered behind the level card; it appears when the hunt starts.</summary>
+        void SetBoardHidden(bool hidden)
+        {
+            if (hud != null)
+                hud.SetHidden(hidden);
+            var cam = Camera.main;
+            if (cam == null)
+                return;
+            if (hidden)
+            {
+                if (cam.cullingMask != 0)
+                    _boardCullMask = cam.cullingMask;
+                cam.cullingMask = 0;
+            }
+            else if (_boardCullMask != -1 || cam.cullingMask == 0)
+            {
+                cam.cullingMask = _boardCullMask;
+            }
         }
 
         static void PlayClip(string id)
@@ -1099,6 +1368,9 @@ namespace Game.Unity
             var atlas = level.Atlas;
             if (def != null && !string.IsNullOrEmpty(def.Theme) && Monetization.IsOwned(HuntEntitlements.ThemePack))
                 atlas = def.Theme;
+
+            if (def != null && !string.IsNullOrEmpty(def.ExtraAtlas))
+                atlas = string.IsNullOrEmpty(atlas) ? def.ExtraAtlas : atlas + "," + def.ExtraAtlas;
 
             if (string.IsNullOrEmpty(atlas))
                 return new PrimitiveMosaicStampCatalog();

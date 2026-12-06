@@ -105,7 +105,31 @@ namespace Game.Unity
             ApplyFogPresentation();
         }
 
-        float EffectiveHoleRadius => holeRadius * (_style != null ? _style.SizeScale : 1f);
+        float EffectiveHoleRadius => holeRadius * (_style != null ? _style.SizeScale : 1f) * _lensBoost;
+
+        float _lensBoost = 1f;
+        float _lensBoostTarget = 1f;
+
+        /// <summary>Current Wide Lens multiplier (1 = none); divide GlassWorldRadius by it for the base lens.</summary>
+        public float LensBoost => _lensBoost;
+
+        /// <summary>Wide Lens powerup: multiplies the lens radius (eased over ~0.25s). 1 = normal.</summary>
+        public void SetLensBoost(float scale, bool instant = false)
+        {
+            _lensBoostTarget = Mathf.Max(0.1f, scale);
+            if (!instant)
+                return;
+            _lensBoost = _lensBoostTarget;
+            ApplyLens();
+        }
+
+        void TickLensBoost()
+        {
+            if (Mathf.Approximately(_lensBoost, _lensBoostTarget))
+                return;
+            _lensBoost = Mathf.MoveTowards(_lensBoost, _lensBoostTarget, Time.unscaledDeltaTime * 2.6f);
+            ApplyLens();
+        }
 
         float EffectiveZoom
         {
@@ -276,6 +300,7 @@ namespace Game.Unity
 
         void Update()
         {
+            TickLensBoost();
             var cam = targetCamera != null ? targetCamera : Camera.main;
             if (cam != null)
                 TrackPointer(cam);
@@ -343,7 +368,7 @@ namespace Game.Unity
             var sampleScreen = new Vector3(screen.x, screen.y + offsetPx, depth);
             GlassWorld = cam.ScreenToWorldPoint(sampleScreen);
 
-            if (PointerHeld && _memory != null)
+            if (PointerHeld && _memory != null && !HuntBoardCamera.GestureActive)
                 _memory.Record(GlassWorld.x, GlassWorld.y, GlassWorldRadius, Time.time);
         }
 

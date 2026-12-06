@@ -35,13 +35,19 @@ namespace Game.Unity
         [SerializeField] Sprite thumbnail;
 
         [Header("Play")]
-        [Tooltip("Scanner style id: Magnifier, Microscope, Target, SciFiScanner, RectLens, Flashlight.")]
+        [Tooltip("Scanner style id: Magnifier, Microscope, Target, SciFiScanner, RectLens, Flashlight, Sniper.")]
         [SerializeField] string scanner = "Flashlight";
         [SerializeField] [Range(0.05f, 0.25f)] float lensRadius = 0.11f;
         [SerializeField] float timeLimitSeconds = 60f;
         [SerializeField] [Range(1, 5)] int toughness = 2;
         [SerializeField] [Range(1, 8)] int targetsPerWave = 3;
         [SerializeField] [Range(1, 6)] int waves = 2;
+        [Tooltip("FitHeight: height touches the screen, width pans or leaves bars. FitWidth: the reverse. " +
+                 "FitAll: whole photo visible, bars on the short side. Fill (auto): the tighter side touches the screen, " +
+                 "the other overflows and pans, never any empty space. FillZoom: Fill plus the extra Board Zoom.")]
+        [SerializeField] HuntBoardFit boardFit = HuntBoardFit.Fill;
+        [Tooltip("Extra zoom on top of Fill, scale (1 + value). Only used by FillZoom.")]
+        [SerializeField] [Range(0f, 3f)] float boardZoom;
 
         public string Id => string.IsNullOrWhiteSpace(id) ? name : id;
         public string Title => title;
@@ -111,7 +117,9 @@ namespace Game.Unity
                 toughness: hog != null ? hog.Toughness : toughness,
                 mode: HuntLevelMode.Reveal,
                 scanner: scanner,
-                revealSet: Id);
+                revealSet: Id,
+                boardFit: boardFit,
+                boardZoom: boardZoom);
         }
 
         /// <summary>Editor/tool helper: fill in a freshly created asset.</summary>

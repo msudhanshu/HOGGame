@@ -139,15 +139,90 @@ namespace Game.Core.Tests
             foreach (var kind in HuntHints.All)
             {
                 Assert.IsFalse(string.IsNullOrEmpty(HuntHints.Name(kind, t)), kind.ToString());
-                Assert.Greater(HuntHints.CoinPrice(kind, t), 0, kind.ToString());
+                Assert.IsFalse(string.IsNullOrEmpty(HuntHints.Description(kind, t)), kind.ToString());
+                for (var tough = 1; tough <= 5; tough++)
+                    Assert.Greater(HuntHints.CoinPrice(kind, tough, t), 0, kind + " t" + tough);
+            }
+        }
+
+        [TestCase(HuntHintKind.FreezeTime, 20, 30, 40)]
+        [TestCase(HuntHintKind.WideLens, 25, 35, 45)]
+        [TestCase(HuntHintKind.LockOn, 35, 55, 75)]
+        [TestCase(HuntHintKind.Radar, 45, 65, 85)]
+        public void PriceScalesWithToughness(HuntHintKind kind, int t1, int t3, int t5)
+        {
+            var t = new HuntEconomyTuning();
+            Assert.AreEqual(t1, HuntHints.CoinPrice(kind, 1, t));
+            Assert.AreEqual(t3, HuntHints.CoinPrice(kind, 3, t));
+            Assert.AreEqual(t5, HuntHints.CoinPrice(kind, 5, t));
+        }
+
+        [Test]
+        public void PriceClampsToughness()
+        {
+            var t = new HuntEconomyTuning();
+            Assert.AreEqual(HuntHints.CoinPrice(HuntHintKind.Radar, 1, t), HuntHints.CoinPrice(HuntHintKind.Radar, 0, t));
+            Assert.AreEqual(HuntHints.CoinPrice(HuntHintKind.Radar, 5, t), HuntHints.CoinPrice(HuntHintKind.Radar, 9, t));
+        }
+
+        [TestCase(HuntHintKind.FreezeTime, 75)]
+        [TestCase(HuntHintKind.WideLens, 90)]
+        [TestCase(HuntHintKind.LockOn, 140)]
+        [TestCase(HuntHintKind.Radar, 165)]
+        public void PackPriceIsDiscountedMidBand(HuntHintKind kind, int expected)
+        {
+            Assert.AreEqual(expected, HuntHints.PackPrice(kind, new HuntEconomyTuning()));
+        }
+
+        [Test]
+        public void UnlocksFollowLevelProgress()
+        {
+            var t = new HuntEconomyTuning();
+            Assert.IsTrue(HuntHints.IsUnlocked(HuntHintKind.FreezeTime, 1, t));
+            Assert.IsFalse(HuntHints.IsUnlocked(HuntHintKind.LockOn, 2, t));
+            Assert.IsTrue(HuntHints.IsUnlocked(HuntHintKind.LockOn, 3, t));
+            Assert.IsFalse(HuntHints.IsUnlocked(HuntHintKind.WideLens, 5, t));
+            Assert.IsTrue(HuntHints.IsUnlocked(HuntHintKind.WideLens, 6, t));
+            Assert.IsFalse(HuntHints.IsUnlocked(HuntHintKind.Radar, 9, t));
+            Assert.IsTrue(HuntHints.IsUnlocked(HuntHintKind.Radar, 10, t));
+        }
+
+        [Test]
+        public void DockOrderIsUnlockOrder()
+        {
+            var t = new HuntEconomyTuning();
+            for (var i = 1; i < HuntHints.All.Length; i++)
+                Assert.LessOrEqual(HuntHints.UnlockLevel(HuntHints.All[i - 1], t), HuntHints.UnlockLevel(HuntHints.All[i], t));
+        }
+
+        [Test]
+        public void RadarZoneAlwaysContainsTarget()
+        {
+            for (var seed = 0; seed < 500; seed++)
+            {
+                const float radius = 2f;
+                HuntHints.RadarZoneCenter(3f, -1f, radius, seed, out var cx, out var cy);
+                var d = System.Math.Sqrt((cx - 3f) * (cx - 3f) + (cy + 1f) * (cy + 1f));
+                Assert.Less(d, radius * 0.61f, "seed " + seed);
+                Assert.Greater(d, 0.001f, "seed " + seed);
             }
         }
 
         [Test]
-        public void FreezeNameReflectsTuning()
+        public void OnlyTimedHintsHaveDurations()
         {
-            var t = new HuntEconomyTuning { FreezeSeconds = 20f };
-            Assert.AreEqual("+20s", HuntHints.Name(HuntHintKind.FreezeTime, t));
+            var t = new HuntEconomyTuning();
+            Assert.IsFalse(HuntHints.IsTimed(HuntHintKind.LockOn));
+            Assert.AreEqual(0f, HuntHints.Duration(HuntHintKind.LockOn, t));
+            Assert.AreEqual(t.FreezeSeconds, HuntHints.Duration(HuntHintKind.FreezeTime, t));
+        }
+
+        [Test]
+        public void NoDockHintsAllowsThreeStars()
+        {
+            var t = new HuntEconomyTuning();
+            Assert.AreEqual(3, HuntEconomyRules.StarsFor(0.8f, 0, t));
+            Assert.AreEqual(2, HuntEconomyRules.StarsFor(0.8f, 1, t));
         }
     }
 
